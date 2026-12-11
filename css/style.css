@@ -20,3 +20,9 @@
     #btn-save, #btn-edit, #btn-add-person { min-height: 2.75rem; }
     #app-main button[onclick="newTransaction()"] { flex: 1 1 auto; justify-content: center; }
 }
+
+/* Daftar panjang (Track & Riwayat): tampil ±5 baris, sisanya scroll di dalam kotak */
+.scroll-list { scrollbar-width: thin; scrollbar-color: #cbd5e1 transparent; }
+.scroll-list::-webkit-scrollbar { width: 6px; }
+.scroll-list::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+.scroll-list::-webkit-scrollbar-track { background: transparent; }
