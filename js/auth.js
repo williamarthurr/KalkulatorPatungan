@@ -12,7 +12,7 @@
             document.getElementById('auth-tab-login').className = authMode === 'login' ? active : inactive;
             document.getElementById('auth-tab-register').className = authMode === 'register' ? active : inactive;
             document.getElementById('auth-title').textContent = authMode === 'register' ? 'Buat ID Sahabat' : 'Selamat datang';
-            document.getElementById('auth-subtitle').textContent = authMode === 'register' ? 'Cukup ID Sahabat & password, langsung bisa patungan.' : 'Masuk dengan ID Sahabat kamu buat lanjut patungan.';
+            document.getElementById('auth-subtitle').textContent = authMode === 'register' ? 'Cukup ID Sahabat & password, langsung bisa split bill.' : 'Masuk dengan ID Sahabat kamu buat lanjut split bill.';
             document.getElementById('auth-submit').textContent = authMode === 'register' ? 'Daftar' : 'Masuk';
             document.getElementById('auth-password').setAttribute('autocomplete', authMode === 'register' ? 'new-password' : 'current-password');
             document.getElementById('auth-toggle-text').innerHTML = authMode === 'register'

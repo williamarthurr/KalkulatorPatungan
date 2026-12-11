@@ -178,7 +178,7 @@
             ctx.restore();
 
             const cx = innerL + innerW / 2;
-            text('Terima kasih sudah patungan', cx, footerY + 30, { font: '600 12px Inter, sans-serif', color: '#64748b', align: 'center' });
+            text('Terima kasih sudah split bill', cx, footerY + 30, { font: '600 12px Inter, sans-serif', color: '#64748b', align: 'center' });
             text('Splitbill Forever • Invoice dibuat otomatis', cx, footerY + 48, { font: '10.5px Inter, sans-serif', color: '#94a3b8', align: 'center' });
 
             return canvas;
@@ -193,7 +193,7 @@
                 const stamp = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}-${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}`;
 
                 const link = document.createElement('a');
-                link.download = `Invoice-Patungan-${stamp}.png`;
+                link.download = `Invoice-SplitBill-${stamp}.png`;
                 link.href = dataUrl;
                 document.body.appendChild(link);
                 link.click();

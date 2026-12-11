@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Splitbill Forever — kalkulator patungan / split bill order makan: bagi diskon dan ongkir rata langsung, lalu download invoice gambar untuk dikirim ke grup.">
+    <meta name="description" content="Splitbill Forever — kalkulator split bill order makan: bagi diskon dan ongkir rata langsung, lalu download invoice gambar untuk dikirim ke grup.">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧾</text></svg>">
     <title>SPLITBILL FOREVER - Split Bill Makan</title>
     <!-- Tailwind CSS CDN -->
@@ -43,7 +43,7 @@
             </div>
 
             <h2 id="auth-title" class="font-display font-bold text-xl text-slate-900">Selamat datang</h2>
-            <p id="auth-subtitle" class="text-sm text-slate-500 mt-1 mb-6">Masuk dengan ID Sahabat kamu buat lanjut patungan.</p>
+            <p id="auth-subtitle" class="text-sm text-slate-500 mt-1 mb-6">Masuk dengan ID Sahabat kamu buat lanjut split bill.</p>
 
             <form id="auth-form" class="space-y-4" novalidate>
                 <div>
@@ -59,7 +59,7 @@
             </form>
 
             <p id="auth-toggle-text" class="text-sm text-slate-500 text-center mt-5">Belum punya ID? <button type="button" onclick="switchAuthMode('register')" class="font-semibold text-emerald-700 hover:underline">Daftar sekarang</button></p>
-            <p class="text-xs text-slate-400 text-center mt-6">Akun &amp; data patungan tersimpan di server Cloudflare (D1), dengan cache lokal sebagai cadangan.</p>
+            <p class="text-xs text-slate-400 text-center mt-6">Akun &amp; data split bill tersimpan di server Cloudflare (D1), dengan cache lokal sebagai cadangan.</p>
         </div>
     </section>
 
@@ -73,7 +73,7 @@
             <div class="flex-1 overflow-y-auto px-3 py-4">
                 <nav class="space-y-1" aria-label="Menu utama">
                     <button id="tab-home" type="button" onclick="switchView('home')" class="flex w-full items-center justify-between px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 transition">Beranda</button>
-                    <button id="tab-calc" type="button" onclick="switchView('calc')" class="flex w-full items-center justify-between px-3 py-2 rounded-lg text-sm font-semibold bg-emerald-50 text-emerald-900 transition">Hitung Patungan</button>
+                    <button id="tab-calc" type="button" onclick="switchView('calc')" class="flex w-full items-center justify-between px-3 py-2 rounded-lg text-sm font-semibold bg-emerald-50 text-emerald-900 transition">Hitung Split Bill</button>
                     <button id="tab-track" type="button" onclick="switchView('track')" class="flex w-full items-center justify-between px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 transition">Track Bayar</button>
                     <button id="tab-history" type="button" onclick="switchView('history')" class="flex w-full items-center justify-between px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 transition">Riwayat</button>
                 </nav>
@@ -123,7 +123,7 @@
 
         <dl class="grid grid-cols-3 gap-4 border-y border-slate-200 py-5">
             <div>
-                <dt class="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400">Total Patungan</dt>
+                <dt class="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400">Total Split Bill</dt>
                 <dd id="home-stat-total" class="font-display font-bold text-xl tabular-nums text-slate-900 mt-1">0</dd>
             </div>
             <div>
@@ -137,15 +137,15 @@
             </div>
         </dl>
 
-        <h3 class="text-xs font-semibold uppercase tracking-[0.14em] text-slate-400 mt-10 mb-4">Patungan Hari Ini</h3>
+        <h3 class="text-xs font-semibold uppercase tracking-[0.14em] text-slate-400 mt-10 mb-4">Split Bill Hari Ini</h3>
         <div id="home-today-list" class="space-y-1"></div>
     </section>
 
-    <!-- Main Container (View: Hitung Patungan) -->
+    <!-- Main Container (View: Hitung Split Bill) -->
     <main id="app-main" class="hidden max-w-2xl mx-auto px-4 sm:px-6 pt-10 pb-16">
 
         <div class="flex flex-wrap items-center gap-2 mb-3">
-            <label for="calc-date" class="text-sm font-medium text-slate-600">Tanggal patungan</label>
+            <label for="calc-date" class="text-sm font-medium text-slate-600">Tanggal split bill</label>
             <input type="date" id="calc-date" onchange="setCalcDate(this.value)" class="px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm tabular-nums text-slate-800 focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition disabled:opacity-50">
             <span id="save-status" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-500">Belum disimpan</span>
             <span class="flex-1"></span>
@@ -206,7 +206,7 @@
 
             <div class="mt-5 flex flex-wrap items-center gap-2">
                 <button type="button" id="btn-save" onclick="saveCalculation()" class="px-6 py-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition active:scale-[0.99]">Simpan</button>
-                <button type="button" id="btn-edit" onclick="editCalculation()" class="hidden px-4 py-3 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold transition active:scale-[0.99]">Edit</button>
+                <button type="button" id="btn-edit" onclick="requestEdit()" class="hidden px-4 py-3 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold transition active:scale-[0.99]">Edit</button>
             </div>
         </section>
 
@@ -267,7 +267,7 @@
         <h2 class="text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">Track Bayar</h2>
         <p class="text-sm text-slate-500 mt-2 mb-1.5">Klik <span class="font-semibold text-slate-700">Sudah Bayar</span> buat nandain siapa aja yang udah lunas. Klik lagi buat batalin.</p>
         <div class="flex flex-wrap items-center gap-2.5 mb-8">
-            <label for="track-date" class="text-sm font-medium text-slate-600">Tanggal patungan</label>
+            <label for="track-date" class="text-sm font-medium text-slate-600">Tanggal split bill</label>
             <input type="date" id="track-date" onchange="setTrackDate(this.value)" class="px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm tabular-nums text-slate-800 focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition">
         </div>
         <p id="track-multi-note" class="hidden text-xs text-slate-400 -mt-6 mb-6"></p>
@@ -294,23 +294,41 @@
         <!-- Daftar status bayar per orang (di-render JS) -->
         <div id="track-list" class="mt-2"></div>
 
-        <!-- Kosong: belum ada patungan di tanggal terpilih -->
+        <!-- Kosong: belum ada split bill di tanggal terpilih -->
         <div id="track-empty" class="hidden py-12 text-center">
-            <p id="track-empty-title" class="font-display font-bold text-slate-700">Gaada patungan yang dilakukan di hari ini</p>
+            <p id="track-empty-title" class="font-display font-bold text-slate-700">Gaada split bill yang dilakukan di hari ini</p>
             <p class="text-sm text-slate-400 mt-1.5 mb-5">Belum ada hitungan untuk tanggal ini.</p>
-            <button type="button" onclick="createPatunganOnTrackDate()" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold rounded-lg transition active:scale-[0.99]">Buat Patungan Baru</button>
+            <button type="button" onclick="createPatunganOnTrackDate()" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold rounded-lg transition active:scale-[0.99]">Buat Split Bill Baru</button>
         </div>
     </section>
 
-    <!-- View: Riwayat Patungan (modul terpisah) -->
+    <!-- View: Riwayat Split Bill (modul terpisah) -->
     <section id="view-history" class="hidden max-w-2xl mx-auto px-4 sm:px-6 pt-10 pb-16">
-        <h2 class="text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">Riwayat Patungan</h2>
-        <p class="text-sm text-slate-500 mt-2 mb-8">Semua hitungan yang pernah disimpan, urut terbaru. Klik buat buka patungan itu di Hitung Patungan.</p>
+        <h2 class="text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">Riwayat Split Bill</h2>
+        <p class="text-sm text-slate-500 mt-2 mb-8">Semua hitungan yang pernah disimpan, urut terbaru. Klik buat buka split bill itu di Hitung Split Bill.</p>
         <div id="tx-list" class="space-y-1"></div>
     </section>
 
         </div><!-- /konten -->
     </div><!-- /app-shell -->
+
+    <!-- Modal Konfirmasi Edit: wajib ketik "edit" -->
+    <div id="edit-confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4" onclick="if(event.target===this)closeEditConfirm()">
+        <div class="bg-white rounded-xl max-w-sm w-full shadow-2xl border border-slate-200 overflow-hidden" role="dialog" aria-modal="true" aria-labelledby="edit-confirm-title">
+            <div class="px-5 py-4 border-b border-slate-200">
+                <h3 id="edit-confirm-title" class="font-display font-bold text-slate-800 text-base">Edit hitungan ini?</h3>
+                <p class="text-sm text-slate-500 mt-1">Hitungan yang tersimpan akan dibuka untuk diubah. Ketik <span class="font-semibold text-slate-700">edit</span> buat lanjut.</p>
+            </div>
+            <div class="px-5 py-4">
+                <label for="edit-confirm-input" class="block text-sm font-medium text-slate-600 mb-1.5">Ketik "edit" buat konfirmasi</label>
+                <input type="text" id="edit-confirm-input" placeholder="edit" autocomplete="off" autocapitalize="none" spellcheck="false" oninput="syncEditConfirmBtn(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();confirmEdit();}" class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-lg text-slate-900 placeholder:text-slate-300 focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition">
+            </div>
+            <div class="px-5 py-3.5 border-t border-slate-200 bg-white flex gap-2.5">
+                <button type="button" onclick="closeEditConfirm()" class="flex-1 py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm rounded-lg transition">Batal</button>
+                <button type="button" id="btn-confirm-edit" onclick="confirmEdit()" disabled class="flex-1 py-2.5 px-4 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 disabled:pointer-events-none text-white font-semibold text-sm rounded-lg transition">Lanjut Edit</button>
+            </div>
+        </div>
+    </div>
 
     <!-- Modal Preview Invoice -->
     <div id="invoice-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
@@ -324,7 +342,7 @@
                 </button>
             </div>
             <div class="p-4 overflow-y-auto bg-slate-200/70 flex justify-center">
-                <img id="invoice-preview-img" src="" alt="Preview Invoice Patungan" class="w-full h-auto">
+                <img id="invoice-preview-img" src="" alt="Preview Invoice Split Bill" class="w-full h-auto">
             </div>
             <div class="px-5 py-3.5 border-t border-slate-200 bg-white flex gap-2.5">
                 <button onclick="closeInvoicePreview()" type="button" class="flex-1 py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm rounded-xl transition">

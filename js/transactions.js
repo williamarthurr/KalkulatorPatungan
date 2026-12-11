@@ -91,8 +91,38 @@
             showToast(`Hitungan disimpan • ${formatTxDateOnly(getPatunganTs())}`);
         }
 
-        function editCalculation() {
+        // Edit butuh konfirmasi ketik "edit" dulu biar tidak kepencet tidak sengaja
+        function requestEdit() {
             if (!state.locked && !fromHistory) return;
+            const modal = document.getElementById('edit-confirm-modal');
+            const input = document.getElementById('edit-confirm-input');
+            if (!modal || !input) return;
+            input.value = '';
+            syncEditConfirmBtn('');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            input.focus();
+        }
+
+        function syncEditConfirmBtn(value) {
+            const btn = document.getElementById('btn-confirm-edit');
+            if (btn) btn.disabled = String(value || '').trim().toLowerCase() !== 'edit';
+        }
+
+        function closeEditConfirm() {
+            const modal = document.getElementById('edit-confirm-modal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            const input = document.getElementById('edit-confirm-input');
+            if (input) input.value = '';
+            syncEditConfirmBtn('');
+        }
+
+        function confirmEdit() {
+            const input = document.getElementById('edit-confirm-input');
+            if (!input || input.value.trim().toLowerCase() !== 'edit') return;
+            closeEditConfirm();
             state.locked = false;
             fromHistory = false;
             saveUserData();

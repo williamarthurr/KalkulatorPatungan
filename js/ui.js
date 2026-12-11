@@ -18,7 +18,7 @@
             const dateInput = document.getElementById('track-date');
             if (dateInput) dateInput.value = trackDate;
 
-            // Kalau belum ada patungan di tanggal terpilih, tampilkan pesan kosong
+            // Kalau belum ada split bill di tanggal terpilih, tampilkan pesan kosong
             const matches = trackMatches();
             const statsEl = document.getElementById('track-stats');
             const progressWrapEl = document.getElementById('track-progress-wrap');
@@ -33,14 +33,14 @@
                 const badge = document.getElementById('track-badge');
                 if (badge) badge.textContent = '0/0';
                 const isToday = trackDate === toDateInputValue(Date.now());
-                if (emptyTitleEl) emptyTitleEl.textContent = isToday ? 'Gaada patungan yang dilakukan di hari ini' : 'Gaada patungan yang dilakukan di tanggal ini';
+                if (emptyTitleEl) emptyTitleEl.textContent = isToday ? 'Gaada split bill yang dilakukan di hari ini' : 'Gaada split bill yang dilakukan di tanggal ini';
                 if (multiNoteEl) multiNoteEl.classList.add('hidden');
                 setTrackVisible(false);
                 return;
             }
             setTrackVisible(true);
             if (multiNoteEl) {
-                multiNoteEl.textContent = matches.length > 1 ? `Ada ${matches.length} patungan di tanggal ini — yang terbaru ditampilkan.` : '';
+                multiNoteEl.textContent = matches.length > 1 ? `Ada ${matches.length} split bill di tanggal ini — yang terbaru ditampilkan.` : '';
                 multiNoteEl.classList.toggle('hidden', matches.length <= 1);
             }
             const badge = document.getElementById('track-badge');
@@ -80,7 +80,7 @@
             backdrop.classList.toggle('hidden', !willOpen);
         }
 
-        // Pindah antara modul Beranda, Hitung Patungan, Track Bayar & Riwayat
+        // Pindah antara modul Beranda, Hitung Split Bill, Track Bayar & Riwayat
         function switchView(view) {
             const isHome = view === 'home';
             const isTrack = view === 'track';
@@ -104,7 +104,7 @@
             window.scrollTo(0, 0);
         }
 
-        // Beranda: sapaan, statistik akun ini, patungan hari ini & akses cepat riwayat
+        // Beranda: sapaan, statistik akun ini, split bill hari ini & akses cepat riwayat
         function renderHome() {
             const greet = document.getElementById('home-greeting');
             if (greet) greet.textContent = `Halo, @${currentUser || ''}`;

@@ -1,14 +1,14 @@
 # SPLITBILL FOREVER
 
-Aplikasi split bill / patungan order makan: diskon voucher dan biaya lain (ongkir, layanan) dibagi rata per orang, status bayar bisa ditandai lunas, dan invoice bisa diunduh sebagai gambar kertas untuk dibagikan ke grup.
+Aplikasi split bill order makan: diskon voucher dan biaya lain (ongkir, layanan) dibagi rata per orang, status bayar bisa ditandai lunas, dan invoice bisa diunduh sebagai gambar kertas untuk dibagikan ke grup.
 
 ## Fitur
 
 - **Login / daftar** cukup pakai ID Sahabat + password (tanpa email)
-- **Sidebar** dengan modul Hitung Patungan, Track Bayar & Riwayat
-- **Riwayat hitungan** — tiap hitungan tersimpan dengan tanggal patungannya, bisa dibuka lagi atau dihapus
-- **Hitungan Baru** untuk mulai patungan berikutnya
-- **Track Bayar** — tandai siapa yang sudah bayar (klik "Sudah Bayar"), lengkap dengan tanggal patungan & tanggal lunas per orang
+- **Sidebar** dengan modul Hitung Split Bill, Track Bayar & Riwayat
+- **Riwayat hitungan** — tiap hitungan tersimpan dengan tanggal split bill-nya, bisa dibuka lagi atau dihapus
+- **Hitungan Baru** untuk mulai split bill berikutnya
+- **Track Bayar** — tandai siapa yang sudah bayar (klik "Sudah Bayar"), lengkap dengan tanggal split bill & tanggal lunas per orang
 - **Invoice kertas** — preview & download PNG bergaya lembar kertas/invoice cetak
 
 ## Struktur Folder
@@ -23,7 +23,7 @@ Aplikasi split bill / patungan order makan: diskon voucher dan biaya lain (ongki
     ├── state.js        # state global aplikasi & transaksi aktif
     ├── api.js          # client API Cloudflare (Functions + D1), fallback lokal
     ├── storage.js      # simpan/baca user & data di localStorage
-    ├── transactions.js # riwayat hitungan: buat/buka/hapus, tanggal patungan
+    ├── transactions.js # riwayat hitungan: buat/buka/hapus, tanggal split bill
     ├── ui.js           # render daftar orang, view Track, sidebar, toast
     ├── calculate.js    # inti hitungan split bill
     ├── invoice.js      # generate & download gambar invoice kertas
