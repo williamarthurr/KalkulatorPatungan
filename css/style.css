@@ -4,3 +4,19 @@
             #app-sidebar { position: fixed; top: 0; left: 0; bottom: 0; z-index: 40; transform: translateX(-105%); transition: transform .25s ease; }
             #app-sidebar.open { transform: translateX(0); }
         }
+
+/* Penyesuaian mobile (<640px) */
+@media (max-width: 639.5px) {
+    body { -webkit-tap-highlight-color: transparent; }
+    /* 16px mencegah auto-zoom iOS saat input disentuh */
+    body input, body select, body textarea { font-size: 16px !important; }
+    input[type="date"] { flex: 1 1 auto; min-width: 150px; }
+    /* Statistik Beranda & Track: angka besar tidak luber di layar sempit */
+    #view-track dd, #view-home dd { font-size: 1rem; line-height: 1.35; overflow-wrap: anywhere; }
+    #view-track dt, #view-home dt { letter-spacing: .06em; }
+    /* Target sentuh lebih lega */
+    #track-list button { min-height: 2.75rem; }
+    #app-sidebar nav button { padding-top: .65rem; padding-bottom: .65rem; min-height: 2.75rem; }
+    #btn-save, #btn-edit, #btn-add-person { min-height: 2.75rem; }
+    #app-main button[onclick="newTransaction()"] { flex: 1 1 auto; justify-content: center; }
+}

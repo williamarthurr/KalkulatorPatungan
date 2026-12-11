@@ -231,7 +231,7 @@
                         </div>
 
                         <!-- Harga Pesanan -->
-                        <div class="flex items-center gap-2 sm:w-44">
+                        <div class="flex w-full sm:w-44 items-center gap-2">
                             <div class="relative w-full">
                                 <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 text-xs font-semibold pointer-events-none">Rp</span>
                                 <input type="text" inputmode="numeric" autocomplete="off" 
@@ -245,7 +245,7 @@
 
                             <!-- Tombol Hapus -->
                             <button onclick="removePerson(${person.id})" type="button" title="Hapus orang"
-                                class="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition shrink-0">
+                                class="p-2.5 sm:p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition shrink-0">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                                 </svg>
@@ -261,7 +261,7 @@
                         <div class="flex items-center gap-1.5">
                             ${person.paid ? '<span class="text-xs font-semibold text-emerald-600">✓ Lunas</span>' : '<span class="text-xs text-slate-400">Belum bayar</span>'}
                             <span class="text-xs text-slate-500 font-medium">Bayar:</span>
-                            <span id="total-person-${person.id}" class="font-display font-bold text-lg tabular-nums text-slate-900">
+                            <span id="total-person-${person.id}" class="font-display font-bold text-base sm:text-lg tabular-nums text-slate-900">
                                 Rp 0
                             </span>
                         </div>
