@@ -105,18 +105,38 @@
                 nextId = 3;
             }
 
+            showShell('@' + id, id.charAt(0).toUpperCase());
+            syncGlobalInputs();
+            renderPeopleList();
+            calculateAndRender();
+            switchView('home');
+        }
+
+        function showShell(label, initial) {
             const authView = document.getElementById('auth-view');
             authView.classList.add('hidden');
             authView.classList.remove('flex');
             const shell = document.getElementById('app-shell');
             shell.classList.remove('hidden');
             shell.style.display = '';
-            document.getElementById('current-user-label').textContent = '@' + id;
-            document.getElementById('user-avatar').textContent = id.charAt(0).toUpperCase();
-            document.getElementById('sb-user-label').textContent = '@' + id;
-            document.getElementById('sb-user-avatar').textContent = id.charAt(0).toUpperCase();
+            document.getElementById('current-user-label').textContent = label;
+            document.getElementById('user-avatar').textContent = initial;
+            document.getElementById('sb-user-label').textContent = label;
+            document.getElementById('sb-user-avatar').textContent = initial;
             document.getElementById('auth-password').value = '';
+        }
 
+        // Mode tamu: pakai aplikasi di sesi ini saja — tidak disimpan, tidak ada riwayat
+        function enterGuest() {
+            guestMode = true;
+            serverMode = false;
+            currentUser = null;
+            transactions = [];
+            activeTxId = null;
+            fromHistory = false;
+            state = blankWorkingState();
+            nextId = 3;
+            showShell('Tamu', 'G');
             syncGlobalInputs();
             renderPeopleList();
             calculateAndRender();
@@ -133,6 +153,7 @@
             transactions = [];
             activeTxId = null;
             fromHistory = false;
+            guestMode = false;
             try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
             const shell = document.getElementById('app-shell');
             shell.classList.add('hidden');

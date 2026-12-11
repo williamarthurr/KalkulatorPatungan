@@ -16,6 +16,7 @@
         const USERS_KEY = 'kp_users_v1';
         const SESSION_KEY = 'kp_session_v1';
         let currentUser = null;
+        let guestMode = false;
         let authMode = 'login';
         let transactions = [];
         let activeTxId = null;

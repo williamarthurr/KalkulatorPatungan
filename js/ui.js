@@ -82,6 +82,7 @@
 
         // Pindah antara modul Beranda, Hitung Split Bill, Track Bayar & Riwayat
         function switchView(view) {
+            if (view === 'history' && guestMode) { showToast('Mode tamu tidak punya riwayat. Daftar dulu yuk.'); return; }
             const isHome = view === 'home';
             const isTrack = view === 'track';
             const isHistory = view === 'history';
@@ -208,7 +209,7 @@
             if (editBtn) editBtn.classList.toggle('hidden', !(locked || fromHistory));
             const status = document.getElementById('save-status');
             if (status) {
-                status.textContent = locked ? `Tersimpan • ${formatTxDateOnly(getPatunganTs())}` : 'Belum disimpan';
+                status.textContent = guestMode ? 'Mode tamu' : (locked ? `Tersimpan • ${formatTxDateOnly(getPatunganTs())}` : 'Belum disimpan');
                 status.className = 'px-2.5 py-1 rounded-full text-xs font-semibold ' + (locked ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500');
             }
         }

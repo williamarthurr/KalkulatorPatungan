@@ -82,6 +82,7 @@
 
         // Simpan hitungan di hari itu: kunci form sampai tombol Edit diklik lagi
         function saveCalculation() {
+            if (guestMode) { showToast('Mode tamu tidak bisa menyimpan. Daftar dulu buat simpan hitungan.'); return; }
             ensureActiveTx();
             state.locked = true;
             state.savedAt = new Date().toISOString();
