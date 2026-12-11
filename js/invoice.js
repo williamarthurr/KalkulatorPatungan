@@ -102,9 +102,8 @@
             };
 
             // Header kertas: judul di kiri, nomor & tanggal di kanan
-            const titleY = paperTop + 50;
+            const titleY = paperTop + 58;
             text('SPLITBILL FOREVER', innerL, titleY, { font: '800 23px "Plus Jakarta Sans", Inter, sans-serif', color: '#0f172a' });
-            text('Split bill makan • metode bagi rata per orang', innerL, titleY + 20, { font: '11.5px Inter, sans-serif', color: '#94a3b8' });
             text(invoiceNo, innerR, paperTop + 34, { font: '700 12px Inter, sans-serif', color: '#0f172a', align: 'right' });
             text(dateStr, innerR, paperTop + 52, { font: '11.5px Inter, sans-serif', color: '#64748b', align: 'right' });
             text(`${count} orang • ${timeStr} WIB`, innerR, paperTop + 68, { font: '11.5px Inter, sans-serif', color: '#64748b', align: 'right' });
