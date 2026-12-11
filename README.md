@@ -4,7 +4,7 @@ Aplikasi split bill / patungan order makan: diskon voucher dan biaya lain (ongki
 
 ## Fitur
 
-- **Login / daftar** cukup pakai ID Sahabat + password (tanpa email)
+- **Login / daftar** cukup pakai ID + password (tanpa email)
 - **Sidebar** dengan menu Hitung Patungan & Track Bayar
 - **Riwayat hitungan** — tiap hitungan tersimpan dengan tanggal patungannya, bisa dibuka lagi atau dihapus
 - **Hitungan Baru** untuk mulai patungan berikutnya
@@ -39,17 +39,3 @@ npx serve .
 # atau
 python -m http.server 8000
 ```
-
-## Deploy ke GitHub Pages
-
-1. Upload semua file di repo (pastikan `index.html` ada di root repo)
-2. Buka **Settings → Pages**
-3. Pilih **Deploy from a branch**, branch `main`, folder **/ (root)**, lalu **Save**
-4. Situs akan live di `https://<username>.github.io/<repo>/`
-
-Bisa juga deploy ke Vercel/Netlify: import repo ini, framework preset **Other** (tidak ada build command), root directory `.`.
-
-## Catatan Teknis
-
-- Stack: HTML + CSS + JavaScript vanilla, Tailwind via CDN, Google Fonts. Tanpa build step, jadi bisa langsung deploy sebagai situs statis.
-- Akun & data tersimpan di `localStorage` browser (mode demo tanpa server). Password disimpan sebagai hash SHA-256. Untuk produksi multi-device, auth & penyimpanan perlu dipindah ke backend/database.
