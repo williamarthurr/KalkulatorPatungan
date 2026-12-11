@@ -13,3 +13,6 @@ node_modules/
 .env
 .env.*
 !.env.example
+
+# Screenshot promo (lokal saja, tidak ikut deploy)
+promo/

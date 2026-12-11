@@ -88,6 +88,7 @@
             state.savedAt = new Date().toISOString();
             saveUserData();
             renderPeopleList();
+            calculateAndRender();
             renderTxList();
             showToast(`Hitungan disimpan • ${formatTxDateOnly(getPatunganTs())}`);
         }
@@ -128,6 +129,7 @@
             fromHistory = false;
             saveUserData();
             renderPeopleList();
+            calculateAndRender();
             showToast('Mode edit aktif');
         }
 
