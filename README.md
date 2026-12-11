@@ -73,11 +73,8 @@ npx wrangler d1 execute kalkulator-patungan-db --remote --file=schema.sql
 npm run deploy
 ```
 
-Alternatif: hubungkan repo GitHub ini di dashboard Cloudflare Pages (preset framework **None**, build command kosong, output directory `.`), lalu tambahkan binding D1 dengan nama `DB` yang menunjuk ke database di atas.
 
-> GitHub Pages hanya bisa melayani file statis — tanpa Functions/D1, aplikasi akan berjalan dalam mode lokal (localStorage).
+## TechStack
 
-## Catatan Teknis
-
-- Stack: HTML + CSS + JavaScript vanilla, Tailwind via CDN, Google Fonts. Tanpa build step, jadi bisa langsung deploy sebagai situs statis.
-- Production: akun & transaksi tersimpan di Cloudflare D1 lewat Pages Functions (password di-hash dengan salt + iterasi SHA-256, token sesi disimpan sebagai hash). Kalau API tidak terhubung (mis. dibuka via static server), aplikasi otomatis fallback ke mode lokal `localStorage` sebagai cache/cadangan.
+- Stack: HTML + CSS + JavaScript vanilla, Tailwind via CDN.
+- Production: akun & transaksi tersimpan di Cloudflare D1 lewat Pages Functions.
