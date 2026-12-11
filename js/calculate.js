@@ -70,7 +70,7 @@
             items.push({ id: itemId, name: '', price: 0 });
             renderPeopleList();
             calculateAndRender();
-            const el = document.getElementById(`item-name-input-${personId}-${itemId}`);
+            const el = document.getElementById(`item-price-input-${personId}-${itemId}`);
             if (el) el.focus();
         }
 

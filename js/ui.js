@@ -224,15 +224,10 @@
                 const card = document.createElement('div');
                 card.className = 'py-4 border-b border-slate-100';
 
-                const itemsHtml = items.map(item => `
+                const itemsHtml = items.map((item, itemIdx) => `
                     <div class="flex items-center gap-2">
-                        <input type="text"
-                            id="item-name-input-${person.id}-${item.id}"
-                            value="${String(item.name || '').replace(/"/g, '&quot;')}"
-                            placeholder="Nama item"
-                            oninput="updatePersonField(${person.id}, 'itemName', this.value, ${item.id})"
-                            class="flex-1 min-w-0 px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
-                        <div class="relative w-28 sm:w-36 shrink-0">
+                        <span class="w-14 shrink-0 text-sm text-slate-500">Item ${itemIdx + 1}</span>
+                        <div class="relative flex-1 max-w-[190px]">
                             <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 text-xs font-semibold pointer-events-none">Rp</span>
                             <input type="text" inputmode="numeric" autocomplete="off"
                                 id="item-price-input-${person.id}-${item.id}"
