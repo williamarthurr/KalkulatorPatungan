@@ -20,6 +20,7 @@
 
         // Tanggal yang sedang dilihat di Track Bayar (default: hari ini)
         let trackDate = toDateInputValue(Date.now());
+        let fromHistory = false;
 
         function trackMatches() {
             return transactions
@@ -55,6 +56,7 @@
             const tx = makeTransaction({ ...blankTransactionData(), patunganDate: ts });
             transactions.push(tx);
             activateTransaction(tx);
+            fromHistory = false;
             syncGlobalInputs();
             renderPeopleList();
             calculateAndRender();
@@ -90,8 +92,9 @@
         }
 
         function editCalculation() {
-            if (!state.locked) return;
+            if (!state.locked && !fromHistory) return;
             state.locked = false;
+            fromHistory = false;
             saveUserData();
             renderPeopleList();
             showToast('Mode edit aktif');
@@ -225,6 +228,7 @@
             const tx = makeTransaction(blankTransactionData());
             transactions.push(tx);
             activateTransaction(tx);
+            fromHistory = false;
             trackDate = toDateInputValue(tx.patunganDate || tx.createdAt);
             syncGlobalInputs();
             renderPeopleList();
@@ -235,11 +239,12 @@
         }
 
         function openTransaction(id) {
-            if (id === activeTxId) { switchView('calc'); return; }
+            if (id === activeTxId) { fromHistory = true; syncLockUI(); switchView('calc'); return; }
             saveUserData();
             const tx = transactions.find(t => t.id === id);
             if (!tx) return;
             activateTransaction(tx);
+            fromHistory = true;
             trackDate = toDateInputValue(tx.patunganDate || tx.createdAt);
             syncGlobalInputs();
             renderPeopleList();
@@ -259,9 +264,11 @@
                 if (transactions.length) {
                     const next = [...transactions].sort((a, b) => b.createdAt - a.createdAt)[0];
                     activateTransaction(next);
+                    fromHistory = false;
                     trackDate = toDateInputValue(next.patunganDate || next.createdAt);
                 } else {
                     // Transaksi terakhir dihapus: kembali ke state kosong, tanpa membuat hitungan baru
+                    fromHistory = false;
                     transactions = [];
                     activeTxId = null;
                     state = blankWorkingState();

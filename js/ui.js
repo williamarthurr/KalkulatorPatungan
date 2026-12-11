@@ -186,12 +186,18 @@
                 el.classList.toggle('opacity-40', locked);
                 el.classList.toggle('pointer-events-none', locked);
             });
+            const hideAdd = locked || fromHistory;
             const addBtn = document.getElementById('btn-add-person');
             if (addBtn) {
                 addBtn.disabled = locked;
-                addBtn.classList.toggle('opacity-40', locked);
-                addBtn.classList.toggle('pointer-events-none', locked);
+                addBtn.classList.toggle('hidden', hideAdd);
             }
+            document.querySelectorAll('.btn-add-item').forEach(el => {
+                el.disabled = locked;
+                el.classList.toggle('hidden', hideAdd);
+            });
+            const newBtn = document.getElementById('btn-new-tx');
+            if (newBtn) newBtn.classList.toggle('hidden', fromHistory);
             const saveBtn = document.getElementById('btn-save');
             if (saveBtn) {
                 saveBtn.disabled = locked;
@@ -199,7 +205,7 @@
                 saveBtn.classList.toggle('pointer-events-none', locked);
             }
             const editBtn = document.getElementById('btn-edit');
-            if (editBtn) editBtn.classList.toggle('hidden', !locked);
+            if (editBtn) editBtn.classList.toggle('hidden', !(locked || fromHistory));
             const status = document.getElementById('save-status');
             if (status) {
                 status.textContent = locked ? `Tersimpan • ${formatTxDateOnly(getPatunganTs())}` : 'Belum disimpan';
@@ -261,7 +267,7 @@
 
                         <div class="pl-[34px] space-y-2">
                             ${itemsHtml}
-                            <button onclick="addItem(${person.id})" type="button" class="px-2 py-1.5 -ml-2 inline-flex items-center gap-1 text-sm font-semibold text-emerald-700 hover:bg-emerald-50 rounded-lg transition">
+                            <button onclick="addItem(${person.id})" type="button" class="btn-add-item px-2 py-1.5 -ml-2 inline-flex items-center gap-1 text-sm font-semibold text-emerald-700 hover:bg-emerald-50 rounded-lg transition">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg>
                                 Tambah Item
                             </button>

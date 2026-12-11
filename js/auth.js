@@ -132,6 +132,7 @@
             currentUser = null;
             transactions = [];
             activeTxId = null;
+            fromHistory = false;
             try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
             const shell = document.getElementById('app-shell');
             shell.classList.add('hidden');
