@@ -19,6 +19,8 @@
             if (!currentUser) return;
             syncActiveTx();
             try { localStorage.setItem(userDataKey(currentUser), JSON.stringify({ transactions, activeId: activeTxId })); } catch (e) {}
+            try { localStorage.setItem('kp_active_v1_' + currentUser.toLowerCase(), activeTxId || ''); } catch (e) {}
+            if (typeof scheduleServerSave === 'function') scheduleServerSave();
         }
 
         function loadUserData(id) {

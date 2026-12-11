@@ -1,0 +1,10 @@
+name = "kalkulator-patungan"
+compatibility_date = "2024-11-01"
+pages_build_output_dir = "."
+
+# Database D1 (SQLite di Cloudflare).
+# Ganti database_id di bawah dengan ID asli dari hasil `wrangler d1 create kalkulator-patungan-db`.
+[[d1_databases]]
+binding = "DB"
+database_name = "kalkulator-patungan-db"
+database_id = "11111111-1111-1111-1111-111111111111"

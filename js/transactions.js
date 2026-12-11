@@ -217,6 +217,7 @@
             if (!window.confirm(`Hapus hitungan ${formatTxDateOnly(tx.patunganDate || tx.createdAt)}?`)) return;
             const wasActive = id === activeTxId;
             transactions = transactions.filter(t => t.id !== id);
+            if (typeof apiDeleteTransaction === 'function') apiDeleteTransaction(id).catch(() => {});
             if (wasActive) {
                 if (transactions.length) {
                     const next = [...transactions].sort((a, b) => b.createdAt - a.createdAt)[0];

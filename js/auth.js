@@ -32,24 +32,79 @@
 
             const users = loadUsers();
             const key = id.toLowerCase();
+
+            // Coba server (Cloudflare D1) dulu; kalau API tidak terhubung, fallback ke mode lokal.
             if (authMode === 'register') {
+                try {
+                    const data = await apiRegister(id, password);
+                    serverMode = true;
+                    setToken(data.token);
+                    enterApp(data.user.id, []);
+                    return;
+                } catch (e) {
+                    if (e.code !== 'API_UNAVAILABLE') { showAuthError(e.message); return; }
+                }
                 if (users[key]) { showAuthError('ID Sahabat itu sudah dipakai. Coba masuk ya.'); return; }
                 users[key] = { id, passHash: await hashPassword(password), createdAt: Date.now() };
                 saveUsers(users);
-            } else {
-                const user = users[key];
-                if (!user || user.passHash !== await hashPassword(password)) { showAuthError('ID Sahabat atau password salah.'); return; }
+                serverMode = false;
+                enterApp(id);
+                return;
             }
-            enterApp(users[key].id);
+
+            try {
+                const data = await apiLogin(id, password);
+                serverMode = true;
+                setToken(data.token);
+                let serverTxs = [];
+                try {
+                    const list = await apiListTransactions();
+                    serverTxs = list.transactions || [];
+                } catch (e) {
+                    if (e.status === 401) { setToken(''); showAuthError('Sesi berakhir, masuk lagi ya.'); return; }
+                    throw e;
+                }
+                enterApp(data.user.id, serverTxs);
+                return;
+            } catch (e) {
+                if (e.code !== 'API_UNAVAILABLE') { showAuthError(e.message); return; }
+            }
+            const user = users[key];
+            if (!user || user.passHash !== await hashPassword(password)) { showAuthError('ID Sahabat atau password salah.'); return; }
+            serverMode = false;
+            enterApp(user.id);
         }
 
-        function enterApp(id) {
+        function enterApp(id, serverTransactions) {
             currentUser = id;
             try { localStorage.setItem(SESSION_KEY, id); } catch (e) {}
 
-            if (!loadUserData(id)) {
-                // Pengguna baru: mulai dari contoh bawaan, semua belum bayar
-                state = {
+            if (Array.isArray(serverTransactions)) {
+                // Mode server (Cloudflare D1): pakai data dari API
+                serverMode = true;
+                if (serverTransactions.length) {
+                    transactions = serverTransactions.map(tx => makeTransaction(tx));
+                    let savedActive = null;
+                    try { savedActive = localStorage.getItem('kp_active_v1_' + id.toLowerCase()); } catch (e) {}
+                    const active = transactions.find(t => t.id === savedActive)
+                        || [...transactions].sort((a, b) => (b.patunganDate || b.createdAt) - (a.patunganDate || a.createdAt))[0];
+                    activateTransaction(active);
+                } else {
+                    transactions = [makeTransaction({
+                        discount: 24840,
+                        fees: 7500,
+                        people: [
+                            { id: 1, name: 'Nando', price: 21000, paid: false },
+                            { id: 2, name: 'Alvian', price: 21000, paid: false },
+                            { id: 3, name: 'Dinar', price: 27000, paid: false }
+                        ]
+                    })];
+                    activateTransaction(transactions[0]);
+                }
+            } else if (!loadUserData(id)) {
+                // Mode lokal, pengguna baru: mulai dari contoh bawaan, semua belum bayar
+                serverMode = false;
+                transactions = [makeTransaction({
                     discount: 24840,
                     fees: 7500,
                     people: [
@@ -57,12 +112,8 @@
                         { id: 2, name: 'Alvian', price: 21000, paid: false },
                         { id: 3, name: 'Dinar', price: 27000, paid: false }
                     ]
-                };
-                nextId = 4;
-                transactions = [makeTransaction({ discount: state.discount, fees: state.fees, people: state.people })];
-                activeTxId = transactions[0].id;
-                state.people = transactions[0].people;
-                state.patunganDate = transactions[0].patunganDate;
+                })];
+                activateTransaction(transactions[0]);
             }
 
             const authView = document.getElementById('auth-view');
@@ -83,7 +134,12 @@
             switchView('calc');
         }
 
-        function logout() {
+        async function logout() {
+            if (serverMode) {
+                try { await apiLogout(); } catch (e) {}
+                setToken('');
+                serverMode = false;
+            }
             currentUser = null;
             try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
             const shell = document.getElementById('app-shell');
@@ -99,13 +155,28 @@
             window.scrollTo(0, 0);
         }
 
-        function initAuth() {
+        async function initAuth() {
             const form = document.getElementById('auth-form');
             if (form) form.addEventListener('submit', handleAuthSubmit);
+
+            // Sesi server (token Cloudflare) — validasi langsung ke API
+            if (getToken()) {
+                try {
+                    const list = await apiListTransactions();
+                    serverMode = true;
+                    enterApp(list.userId, list.transactions || []);
+                    return;
+                } catch (e) {
+                    if (e.status === 401) setToken('');
+                    // API tidak terhubung: lanjut cek sesi lokal di bawah
+                }
+            }
+
             let sessionId = null;
             try { sessionId = localStorage.getItem(SESSION_KEY); } catch (e) {}
             const users = loadUsers();
             if (sessionId && users[sessionId.toLowerCase()]) {
+                serverMode = false;
                 enterApp(users[sessionId.toLowerCase()].id);
             } else {
                 if (sessionId) { try { localStorage.removeItem(SESSION_KEY); } catch (e) {} }
