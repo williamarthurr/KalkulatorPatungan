@@ -7,4 +7,4 @@ pages_build_output_dir = "."
 [[d1_databases]]
 binding = "DB"
 database_name = "kalkulator-patungan-db"
-database_id = "11111111-1111-1111-1111-111111111111"
+database_id = "d2a24c95-02c6-4625-8f66-d8c9bc717426"
