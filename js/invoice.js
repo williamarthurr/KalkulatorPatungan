@@ -103,7 +103,7 @@
 
             // Header kertas: judul di kiri, nomor & tanggal di kanan
             const titleY = paperTop + 50;
-            text('INVOICE PATUNGAN', innerL, titleY, { font: '800 23px "Plus Jakarta Sans", Inter, sans-serif', color: '#0f172a' });
+            text('SPLITBILL FOREVER', innerL, titleY, { font: '800 23px "Plus Jakarta Sans", Inter, sans-serif', color: '#0f172a' });
             text('Split bill makan • metode bagi rata per orang', innerL, titleY + 20, { font: '11.5px Inter, sans-serif', color: '#94a3b8' });
             text(invoiceNo, innerR, paperTop + 34, { font: '700 12px Inter, sans-serif', color: '#0f172a', align: 'right' });
             text(dateStr, innerR, paperTop + 52, { font: '11.5px Inter, sans-serif', color: '#64748b', align: 'right' });
@@ -179,7 +179,7 @@
 
             const cx = innerL + innerW / 2;
             text('Terima kasih sudah patungan', cx, footerY + 30, { font: '600 12px Inter, sans-serif', color: '#64748b', align: 'center' });
-            text('Kalkulator Patungan • Invoice dibuat otomatis', cx, footerY + 48, { font: '10.5px Inter, sans-serif', color: '#94a3b8', align: 'center' });
+            text('Splitbill Forever • Invoice dibuat otomatis', cx, footerY + 48, { font: '10.5px Inter, sans-serif', color: '#94a3b8', align: 'center' });
 
             return canvas;
         }

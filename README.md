@@ -1,4 +1,4 @@
-# Kalkulator Patungan
+# SPLITBILL FOREVER
 
 Aplikasi split bill / patungan order makan: diskon voucher dan biaya lain (ongkir, layanan) dibagi rata per orang, status bayar bisa ditandai lunas, dan invoice bisa diunduh sebagai gambar kertas untuk dibagikan ke grup.
 

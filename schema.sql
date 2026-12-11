@@ -1,4 +1,4 @@
--- Skema database D1 (SQLite) Kalkulator Patungan
+-- Skema database D1 (SQLite) Splitbill Forever
 -- Terapkan: wrangler d1 execute kalkulator-patungan-db --local  --file=schema.sql
 --           wrangler d1 execute kalkulator-patungan-db --remote --file=schema.sql
 

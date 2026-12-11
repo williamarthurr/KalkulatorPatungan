@@ -166,7 +166,6 @@
             }
             if (todayEmpty) todayEmpty.classList.toggle('hidden', todayTxs.length > 0);
 
-            renderTxList('home-tx-list');
         }
 
         // Kunci/buka form hitungan sesuai status simpan transaksi aktif

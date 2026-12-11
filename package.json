@@ -2,7 +2,7 @@
   "name": "kalkulator-patungan",
   "version": "1.0.0",
   "private": true,
-  "description": "Kalkulator Patungan — split bill dengan login, sidebar, track bayar, riwayat & invoice kertas (Cloudflare Pages + D1)",
+  "description": "Splitbill Forever — split bill dengan login, sidebar, track bayar, riwayat & invoice kertas (Cloudflare Pages + D1)",
   "scripts": {
     "dev": "wrangler pages dev .",
     "deploy": "wrangler pages deploy . --project-name=kalkulator-patungan"
