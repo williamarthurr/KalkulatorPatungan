@@ -63,8 +63,24 @@
             showToast('Hitungan baru dibuat');
         }
 
+        // Pastikan transaksi aktif ada; dari state kerja kosong kalau belum ada sama sekali
+        function ensureActiveTx() {
+            const tx = transactions.find(t => t.id === activeTxId);
+            if (tx) return tx;
+            const created = makeTransaction({
+                discount: state.discount,
+                fees: state.fees,
+                people: state.people,
+                patunganDate: state.patunganDate
+            });
+            transactions.push(created);
+            activeTxId = created.id;
+            return created;
+        }
+
         // Simpan hitungan di hari itu: kunci form sampai tombol Edit diklik lagi
         function saveCalculation() {
+            ensureActiveTx();
             state.locked = true;
             state.savedAt = new Date().toISOString();
             saveUserData();
@@ -140,6 +156,21 @@
             return {
                 discount: 0,
                 fees: 0,
+                people: [
+                    { id: 1, name: '', price: 0, paid: false, paidAt: null },
+                    { id: 2, name: '', price: 0, paid: false, paidAt: null }
+                ]
+            };
+        }
+
+        // State kerja kosong untuk akun baru (belum jadi transaksi sampai disimpan)
+        function blankWorkingState() {
+            return {
+                discount: 0,
+                fees: 0,
+                patunganDate: Date.now(),
+                locked: false,
+                savedAt: null,
                 people: [
                     { id: 1, name: '', price: 0, paid: false, paidAt: null },
                     { id: 2, name: '', price: 0, paid: false, paidAt: null }
@@ -224,9 +255,11 @@
                     activateTransaction(next);
                     trackDate = toDateInputValue(next.patunganDate || next.createdAt);
                 } else {
-                    const fresh = makeTransaction(blankTransactionData());
-                    transactions = [fresh];
-                    activateTransaction(fresh);
+                    // Transaksi terakhir dihapus: kembali ke state kosong, tanpa membuat hitungan baru
+                    transactions = [];
+                    activeTxId = null;
+                    state = blankWorkingState();
+                    nextId = 3;
                 }
                 syncGlobalInputs();
                 renderPeopleList();

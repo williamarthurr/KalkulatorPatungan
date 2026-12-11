@@ -90,30 +90,19 @@
                         || [...transactions].sort((a, b) => (b.patunganDate || b.createdAt) - (a.patunganDate || a.createdAt))[0];
                     activateTransaction(active);
                 } else {
-                    transactions = [makeTransaction({
-                        discount: 24840,
-                        fees: 7500,
-                        people: [
-                            { id: 1, name: 'Nando', price: 21000, paid: false },
-                            { id: 2, name: 'Alvian', price: 21000, paid: false },
-                            { id: 3, name: 'Dinar', price: 27000, paid: false }
-                        ]
-                    })];
-                    activateTransaction(transactions[0]);
+                    // Akun baru: mulai bersih, tanpa hitungan sama sekali
+                    transactions = [];
+                    activeTxId = null;
+                    state = blankWorkingState();
+                    nextId = 3;
                 }
             } else if (!loadUserData(id)) {
-                // Mode lokal, pengguna baru: mulai dari contoh bawaan, semua belum bayar
+                // Mode lokal, pengguna baru: mulai bersih juga, tanpa data contoh
                 serverMode = false;
-                transactions = [makeTransaction({
-                    discount: 24840,
-                    fees: 7500,
-                    people: [
-                        { id: 1, name: 'Nando', price: 21000, paid: false },
-                        { id: 2, name: 'Alvian', price: 21000, paid: false },
-                        { id: 3, name: 'Dinar', price: 27000, paid: false }
-                    ]
-                })];
-                activateTransaction(transactions[0]);
+                transactions = [];
+                activeTxId = null;
+                state = blankWorkingState();
+                nextId = 3;
             }
 
             const authView = document.getElementById('auth-view');
