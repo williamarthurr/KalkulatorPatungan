@@ -1,0 +1,6 @@
+/* Kalkulator Patungan — gaya kustom di luar Tailwind */
+/* Sidebar: jadi drawer geser di mobile, diam di desktop */
+        @media (max-width: 1023.5px) {
+            #app-sidebar { position: fixed; top: 0; left: 0; bottom: 0; z-index: 40; transform: translateX(-105%); transition: transform .25s ease; }
+            #app-sidebar.open { transform: translateX(0); }
+        }

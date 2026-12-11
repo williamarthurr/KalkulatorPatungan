@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Kalkulator patungan / split bill order makan: bagi diskon dan ongkir rata langsung, lalu download invoice gambar untuk dikirim ke grup.">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧾</text></svg>">
+    <title>Kalkulator Patungan - Split Bill Makan</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="bg-white text-slate-800 antialiased min-h-screen overflow-x-hidden selection:bg-emerald-100 selection:text-emerald-900">
+
+    <!-- Auth: Masuk / Daftar dengan ID Sahabat (ditampilkan kalau belum login) -->
+    <section id="auth-view" class="min-h-[100dvh] flex items-center justify-center px-4 py-12">
+        <div class="w-full max-w-sm">
+            <div class="flex items-center gap-3 mb-8">
+                <div class="w-10 h-10 rounded-lg bg-emerald-600 flex items-center justify-center text-white shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-display font-bold text-slate-900 leading-tight text-lg">Kalkulator Patungan</h1>
+                    <p class="text-xs text-slate-500 leading-tight">Hitung split bill order makan anti ribet</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-lg mb-6" role="tablist" aria-label="Masuk atau daftar">
+                <button id="auth-tab-login" type="button" onclick="switchAuthMode('login')" class="py-2 text-sm font-semibold rounded-md bg-white text-slate-900 shadow-sm transition">Masuk</button>
+                <button id="auth-tab-register" type="button" onclick="switchAuthMode('register')" class="py-2 text-sm font-semibold rounded-md text-slate-500 hover:text-slate-700 transition">Daftar</button>
+            </div>
+
+            <h2 id="auth-title" class="font-display font-bold text-xl text-slate-900">Selamat datang</h2>
+            <p id="auth-subtitle" class="text-sm text-slate-500 mt-1 mb-6">Masuk dengan ID Sahabat kamu buat lanjut patungan.</p>
+
+            <form id="auth-form" class="space-y-4" novalidate>
+                <div>
+                    <label for="auth-id" class="block text-sm font-medium text-slate-600 mb-1.5">ID Sahabat</label>
+                    <input type="text" id="auth-id" autocomplete="username" autocapitalize="none" placeholder="mis. nando" class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-lg text-slate-900 placeholder:text-slate-300 focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition">
+                </div>
+                <div>
+                    <label for="auth-password" class="block text-sm font-medium text-slate-600 mb-1.5">Password</label>
+                    <input type="password" id="auth-password" autocomplete="current-password" placeholder="••••••" class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-lg text-slate-900 placeholder:text-slate-300 focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition">
+                </div>
+                <p id="auth-error" class="hidden text-sm text-rose-600" role="alert"></p>
+                <button id="auth-submit" type="submit" class="w-full py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm rounded-lg transition active:scale-[0.99]">Masuk</button>
+            </form>
+
+            <p id="auth-toggle-text" class="text-sm text-slate-500 text-center mt-5">Belum punya ID? <button type="button" onclick="switchAuthMode('register')" class="font-semibold text-emerald-700 hover:underline">Daftar sekarang</button></p>
+            <p class="text-xs text-slate-400 text-center mt-6">Mode demo tanpa server — akun &amp; data tagihan tersimpan di browser ini saja.</p>
+        </div>
+    </section>
+
+    <!-- App shell: Sidebar (desktop) / drawer (mobile) + konten -->
+    <div id="app-shell" class="hidden lg:flex" style="display:none">
+        <aside id="app-sidebar" class="w-64 shrink-0 bg-white border-r border-slate-200 lg:sticky lg:top-0 lg:h-screen flex flex-col">
+            <div class="px-5 h-16 flex items-center gap-3 border-b border-slate-100 shrink-0">
+                <div class="w-9 h-9 rounded-lg bg-emerald-600 flex items-center justify-center text-white shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                    </svg>
+                </div>
+                <div>
+                    <p class="font-display font-bold text-slate-900 leading-tight">Kalkulator Patungan</p>
+                    <p class="text-xs text-slate-500 leading-tight">Split bill anti ribet</p>
+                </div>
+            </div>
+
+            <div class="flex-1 overflow-y-auto px-3 py-4">
+                <nav class="space-y-1" aria-label="Menu utama">
+                    <button id="tab-calc" type="button" onclick="switchView('calc')" class="flex w-full items-center justify-between px-3 py-2 rounded-lg text-sm font-semibold bg-emerald-50 text-emerald-900 transition">Hitung Patungan</button>
+                    <button id="tab-track" type="button" onclick="switchView('track')" class="flex w-full items-center justify-between px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 transition">Track Bayar</button>
+                    <button id="tab-history" type="button" onclick="switchView('history')" class="flex w-full items-center justify-between px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 transition">Riwayat</button>
+                </nav>
+            </div>
+
+            <div class="border-t border-slate-100 px-4 py-3 flex items-center gap-2.5 shrink-0">
+                <span id="sb-user-avatar" class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold flex items-center justify-center shrink-0">?</span>
+                <div class="flex-1 min-w-0">
+                    <p id="sb-user-label" class="text-sm font-medium text-slate-700 truncate"></p>
+                    <p class="text-[11px] text-slate-400">ID Sahabat</p>
+                </div>
+                <button type="button" onclick="logout()" class="px-2 py-1.5 text-sm font-medium text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition">Keluar</button>
+            </div>
+        </aside>
+        <div id="sidebar-backdrop" class="hidden fixed inset-0 z-[35] bg-slate-950/50 lg:hidden" onclick="toggleSidebar(false)"></div>
+
+        <div class="flex-1 min-w-0">
+    <!-- Header / Navbar (mobile) -->
+    <header id="app-header" class="lg:hidden sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-slate-200">
+        <div class="px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button type="button" onclick="toggleSidebar()" aria-label="Buka menu" class="lg:hidden p-2 -ml-2 text-slate-600 hover:bg-slate-100 rounded-lg transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" /></svg>
+                </button>
+                <div class="w-9 h-9 rounded-lg bg-emerald-600 flex items-center justify-center text-white shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-display font-bold text-slate-900 leading-tight">Kalkulator Patungan</h1>
+                    <p class="text-xs text-slate-500 leading-tight">Hitung split bill order makan anti ribet</p>
+                </div>
+            </div>
+
+            <nav class="flex items-center gap-1 shrink-0" aria-label="Aksi halaman">
+                <span class="flex items-center gap-2 py-1.5 pl-1 pr-1 min-[430px]:pr-2" title="Sedang masuk sebagai">
+                    <span id="user-avatar" class="w-7 h-7 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold flex items-center justify-center shrink-0">?</span>
+                    <span id="current-user-label" class="hidden sm:inline text-sm font-medium text-slate-700"></span>
+                </span>
+                <button onclick="clearAll()" type="button" class="hidden sm:block px-2.5 sm:px-3 py-2 text-sm font-medium text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition">
+                    Bersihkan
+                </button>
+                <button onclick="logout()" type="button" class="px-2.5 sm:px-3 py-2 text-sm font-medium text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition">
+                    Keluar
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Container (View: Hitung Patungan) -->
+    <main id="app-main" class="hidden max-w-2xl mx-auto px-4 sm:px-6 pt-10 pb-16">
+
+        <div class="flex flex-wrap items-center gap-2 mb-3">
+            <label for="calc-date" class="text-sm font-medium text-slate-600">Tanggal patungan</label>
+            <input type="date" id="calc-date" onchange="setCalcDate(this.value)" class="px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm tabular-nums text-slate-800 focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition disabled:opacity-50">
+            <span id="save-status" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-500">Belum disimpan</span>
+            <span class="flex-1"></span>
+            <button type="button" onclick="newTransaction()" class="px-4 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold transition active:scale-[0.99] flex items-center gap-1.5">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg>
+                Hitungan Baru
+            </button>
+        </div>
+
+        <!-- Section 1: Pengaturan Global -->
+        <section>
+            <h2 class="text-xs font-semibold uppercase tracking-[0.14em] text-slate-400 mb-5">
+                Diskon &amp; Biaya Lainnya
+            </h2>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label for="input-discount" class="block text-sm font-medium text-slate-600 mb-1.5">Total Diskon Voucher</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 text-sm pointer-events-none">Rp</span>
+                        <input type="text" inputmode="numeric" id="input-discount" placeholder="0" autocomplete="off"
+                            class="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-lg tabular-nums text-slate-900 placeholder:text-slate-300 focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition">
+                    </div>
+                </div>
+                <div>
+                    <label for="input-fees" class="block text-sm font-medium text-slate-600 mb-1.5">Total Biaya Lainnya (Ongkir/Layanan)</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 text-sm pointer-events-none">Rp</span>
+                        <input type="text" inputmode="numeric" id="input-fees" placeholder="0" autocomplete="off"
+                            class="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-lg tabular-nums text-slate-900 placeholder:text-slate-300 focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Info Bar Otomatis Bagi Rata -->
+            <div id="info-banner" class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-slate-500">
+                <!-- Diisi otomatis via JS -->
+            </div>
+        </section>
+
+        <!-- Section 2: Daftar Yang Beli -->
+        <section class="mt-12 border-t border-slate-200 pt-10">
+            <div class="flex items-baseline justify-between gap-2 mb-1">
+                <h2 class="text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">
+                    Para Sahabat
+                </h2>
+                <span id="badge-people-count" class="text-sm text-slate-400 tabular-nums">3 Orang</span>
+            </div>
+
+            <!-- Container List Orang -->
+            <div id="people-list">
+                <!-- Baris orang di-render dinamis oleh JS -->
+            </div>
+
+            <!-- Tombol Tambah Orang -->
+            <button onclick="addPerson(true)" id="btn-add-person" type="button" class="-ml-2 mt-2 px-2 py-2 inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700 hover:bg-emerald-50 rounded-lg transition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                </svg>
+                Tambah Orang
+            </button>
+
+            <div class="mt-5 flex flex-wrap items-center gap-2">
+                <button type="button" id="btn-save" onclick="saveCalculation()" class="px-6 py-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition active:scale-[0.99]">Simpan</button>
+                <button type="button" id="btn-edit" onclick="editCalculation()" class="hidden px-4 py-3 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold transition active:scale-[0.99]">Edit</button>
+            </div>
+        </section>
+
+        <!-- Section 3: Ringkasan & Grand Total -->
+        <section class="mt-12 border-t border-slate-200 pt-10">
+            <h2 class="text-xs font-semibold uppercase tracking-[0.14em] text-slate-400 mb-5">
+                Ringkasan Tagihan
+            </h2>
+
+            <dl class="space-y-2.5 text-sm pb-5 border-b border-slate-200">
+                <div class="flex justify-between">
+                    <dt class="text-slate-500">Subtotal Pesanan Kotor</dt>
+                    <dd id="summary-subtotal" class="font-semibold tabular-nums text-slate-800">Rp 0</dd>
+                </div>
+                <div class="flex justify-between">
+                    <dt class="text-slate-500">Total Diskon Voucher</dt>
+                    <dd id="summary-discount" class="font-semibold tabular-nums text-emerald-600">- Rp 0</dd>
+                </div>
+                <div class="flex justify-between">
+                    <dt class="text-slate-500">Total Biaya Lainnya</dt>
+                    <dd id="summary-fees" class="font-semibold tabular-nums text-slate-800">+ Rp 0</dd>
+                </div>
+            </dl>
+
+            <div class="pt-5 flex items-baseline justify-between gap-4 mb-7">
+                <span class="text-sm font-medium text-slate-500">Grand Total Akhir</span>
+                <span id="summary-grand-total" class="font-display font-extrabold text-3xl tracking-tight tabular-nums text-slate-900">
+                    Rp 0
+                </span>
+            </div>
+
+            <!-- Tombol Download & Preview Invoice -->
+            <div class="flex flex-col sm:flex-row gap-3">
+                <button onclick="downloadInvoice()" type="button" class="flex-1 py-3 px-5 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm rounded-lg flex items-center justify-center gap-2 transition active:scale-[0.99]">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                    </svg>
+                    Download Invoice
+                </button>
+                <button onclick="openInvoicePreview()" type="button" class="py-3 px-5 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm rounded-lg border border-slate-300 flex items-center justify-center gap-2 transition active:scale-[0.99]">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                    </svg>
+                    Preview
+                </button>
+            </div>
+        </section>
+
+        <footer class="mt-14 text-center text-xs text-slate-400">
+            Diskon &amp; biaya dibagi rata per orang — invoice bisa langsung dikirim ke grup.
+        </footer>
+
+    </main>
+
+    <!-- View: Track Bayar (terpisah dari kalkulator) -->
+    <section id="view-track" class="hidden max-w-2xl mx-auto px-4 sm:px-6 pt-10 pb-16">
+        <h2 class="text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">Track Bayar</h2>
+        <p class="text-sm text-slate-500 mt-2 mb-1.5">Klik <span class="font-semibold text-slate-700">Sudah Bayar</span> buat nandain siapa aja yang udah lunas. Klik lagi buat batalin.</p>
+        <div class="flex flex-wrap items-center gap-2.5 mb-8">
+            <label for="track-date" class="text-sm font-medium text-slate-600">Tanggal patungan</label>
+            <input type="date" id="track-date" onchange="setTrackDate(this.value)" class="px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm tabular-nums text-slate-800 focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition">
+        </div>
+        <p id="track-multi-note" class="hidden text-xs text-slate-400 -mt-6 mb-6"></p>
+
+        <!-- Statistik -->
+        <dl id="track-stats" class="grid grid-cols-3 gap-4 border-y border-slate-200 py-5">
+            <div>
+                <dt class="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400">Lunas</dt>
+                <dd id="track-stat-count" class="font-display font-bold text-xl tabular-nums text-slate-900 mt-1">0/3</dd>
+            </div>
+            <div>
+                <dt class="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400">Terkumpul</dt>
+                <dd id="track-stat-paid" class="font-display font-bold text-xl tabular-nums text-emerald-700 mt-1">Rp 0</dd>
+            </div>
+            <div class="text-right">
+                <dt class="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400">Belum</dt>
+                <dd id="track-stat-unpaid" class="font-display font-bold text-xl tabular-nums text-slate-900 mt-1">Rp 0</dd>
+            </div>
+        </dl>
+        <div id="track-progress-wrap" class="h-1.5 rounded-full bg-slate-100 overflow-hidden mt-4" role="progressbar" aria-label="Progress pembayaran">
+            <div id="track-progress" class="h-full w-0 rounded-full bg-emerald-500 transition-all duration-300"></div>
+        </div>
+
+        <!-- Daftar status bayar per orang (di-render JS) -->
+        <div id="track-list" class="mt-2"></div>
+
+        <!-- Kosong: belum ada patungan di tanggal terpilih -->
+        <div id="track-empty" class="hidden py-12 text-center">
+            <p id="track-empty-title" class="font-display font-bold text-slate-700">Gaada patungan yang dilakukan di hari ini</p>
+            <p class="text-sm text-slate-400 mt-1.5 mb-5">Belum ada hitungan untuk tanggal ini.</p>
+            <button type="button" onclick="createPatunganOnTrackDate()" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold rounded-lg transition active:scale-[0.99]">Buat Patungan Baru</button>
+        </div>
+    </section>
+
+    <!-- View: Riwayat Patungan (modul terpisah) -->
+    <section id="view-history" class="hidden max-w-2xl mx-auto px-4 sm:px-6 pt-10 pb-16">
+        <h2 class="text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">Riwayat Patungan</h2>
+        <p class="text-sm text-slate-500 mt-2 mb-8">Semua hitungan yang pernah disimpan, urut terbaru. Klik buat buka patungan itu di Hitung Patungan.</p>
+        <div id="tx-list" class="space-y-1"></div>
+    </section>
+
+        </div><!-- /konten -->
+    </div><!-- /app-shell -->
+
+    <!-- Modal Preview Invoice -->
+    <div id="invoice-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-xl max-w-md w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+                <h3 class="font-display font-bold text-slate-800 text-base">Preview Invoice</h3>
+                <button onclick="closeInvoicePreview()" type="button" class="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 rounded-lg transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <div class="p-4 overflow-y-auto bg-slate-200/70 flex justify-center">
+                <img id="invoice-preview-img" src="" alt="Preview Invoice Patungan" class="w-full h-auto">
+            </div>
+            <div class="px-5 py-3.5 border-t border-slate-200 bg-white flex gap-2.5">
+                <button onclick="closeInvoicePreview()" type="button" class="flex-1 py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm rounded-xl transition">
+                    Tutup
+                </button>
+                <button onclick="downloadInvoice()" type="button" class="flex-1 py-2.5 px-4 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm rounded-lg flex items-center justify-center gap-2 transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                    </svg>
+                    Simpan Gambar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-300">
+        <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 flex items-center gap-2.5 text-sm font-medium">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span id="toast-message">Berhasil disalin!</span>
+        </div>
+    </div>
+
+    <!-- JavaScript Application Logic -->
+        <script src="js/utils.js"></script>
+    <script src="js/state.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/transactions.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/calculate.js"></script>
+    <script src="js/invoice.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/app.js"></script>
+
+</body>
+</html>
