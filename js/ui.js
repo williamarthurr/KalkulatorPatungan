@@ -80,23 +80,93 @@
             backdrop.classList.toggle('hidden', !willOpen);
         }
 
-        // Pindah antara modul Hitung Patungan, Track Bayar & Riwayat
+        // Pindah antara modul Beranda, Hitung Patungan, Track Bayar & Riwayat
         function switchView(view) {
+            const isHome = view === 'home';
             const isTrack = view === 'track';
             const isHistory = view === 'history';
-            document.getElementById('app-main').classList.toggle('hidden', isTrack || isHistory);
+            document.getElementById('app-main').classList.toggle('hidden', isHome || isTrack || isHistory);
+            document.getElementById('view-home').classList.toggle('hidden', !isHome);
             document.getElementById('view-track').classList.toggle('hidden', !isTrack);
             document.getElementById('view-history').classList.toggle('hidden', !isHistory);
             const active = 'flex w-full items-center justify-between px-3 py-2 rounded-lg text-sm font-semibold bg-emerald-50 text-emerald-900 transition';
             const inactive = 'flex w-full items-center justify-between px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 transition';
-            document.getElementById('tab-calc').className = (!isTrack && !isHistory) ? active : inactive;
+            const tabHome = document.getElementById('tab-home');
+            if (tabHome) tabHome.className = isHome ? active : inactive;
+            document.getElementById('tab-calc').className = (!isHome && !isTrack && !isHistory) ? active : inactive;
             document.getElementById('tab-track').className = isTrack ? active : inactive;
             const tabHistory = document.getElementById('tab-history');
             if (tabHistory) tabHistory.className = isHistory ? active : inactive;
+            if (isHome) renderHome();
             if (isTrack) { resolveTrackDate(); renderTrackList(); }
             if (isHistory) renderTxList();
             toggleSidebar(false);
             window.scrollTo(0, 0);
+        }
+
+        // Beranda: sapaan, statistik akun ini, patungan hari ini & akses cepat riwayat
+        function renderHome() {
+            const greet = document.getElementById('home-greeting');
+            if (greet) greet.textContent = `Halo, @${currentUser || ''}`;
+            const dateLine = document.getElementById('home-date-line');
+            if (dateLine) dateLine.textContent = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+            const now = new Date();
+            let monthCount = 0;
+            let outstanding = 0;
+            let unpaidTxCount = 0;
+            transactions.forEach(tx => {
+                const d = new Date(tx.patunganDate || tx.createdAt);
+                if (d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth()) monthCount++;
+                const n = tx.people.length || 1;
+                const discPer = (tx.discount || 0) / n;
+                const feePer = (tx.fees || 0) / n;
+                let hasUnpaid = false;
+                tx.people.forEach(p => {
+                    if (!p.paid) {
+                        outstanding += Math.max(0, (p.price || 0) - discPer + feePer);
+                        hasUnpaid = true;
+                    }
+                });
+                if (hasUnpaid) unpaidTxCount++;
+            });
+
+            const totalEl = document.getElementById('home-stat-total');
+            const monthEl = document.getElementById('home-stat-month');
+            const outEl = document.getElementById('home-stat-outstanding');
+            const outNoteEl = document.getElementById('home-stat-outstanding-note');
+            if (totalEl) totalEl.textContent = String(transactions.length);
+            if (monthEl) monthEl.textContent = String(monthCount);
+            if (outEl) outEl.textContent = formatRupiah(outstanding);
+            if (outNoteEl) outNoteEl.textContent = unpaidTxCount ? `${unpaidTxCount} hitungan` : '';
+
+            const todayStr = toDateInputValue(Date.now());
+            const todayTxs = transactions
+                .filter(tx => toDateInputValue(tx.patunganDate || tx.createdAt) === todayStr)
+                .sort((a, b) => b.createdAt - a.createdAt);
+            const todayList = document.getElementById('home-today-list');
+            const todayEmpty = document.getElementById('home-today-empty');
+            if (todayList) {
+                todayList.innerHTML = '';
+                todayTxs.forEach(tx => {
+                    const n = tx.people.length || 1;
+                    const grand = tx.people.reduce((sum, p) => sum + Math.max(0, (p.price || 0) - (tx.discount || 0) / n + (tx.fees || 0) / n), 0);
+                    const paidCount = tx.people.filter(p => p.paid).length;
+                    const row = document.createElement('div');
+                    row.className = 'flex items-start gap-1 rounded-lg px-3 py-2.5 hover:bg-slate-50 transition ' + (tx.id === activeTxId ? 'bg-emerald-50' : '');
+                    row.innerHTML = `
+                        <button type="button" onclick="openTransaction('${tx.id}')" class="flex-1 min-w-0 text-left">
+                            <span class="block text-sm font-semibold truncate ${tx.id === activeTxId ? 'text-emerald-900' : 'text-slate-700'}">${formatTxDateOnly(tx.patunganDate || tx.createdAt)}</span>
+                            <span class="block text-xs text-slate-400 tabular-nums mt-0.5">${formatRupiah(grand)} • ${paidCount}/${tx.people.length} lunas</span>
+                        </button>
+                    `;
+                    todayList.appendChild(row);
+                });
+                todayList.classList.toggle('hidden', !todayTxs.length);
+            }
+            if (todayEmpty) todayEmpty.classList.toggle('hidden', todayTxs.length > 0);
+
+            renderTxList('home-tx-list');
         }
 
         // Kunci/buka form hitungan sesuai status simpan transaksi aktif

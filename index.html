@@ -87,6 +87,7 @@
 
             <div class="flex-1 overflow-y-auto px-3 py-4">
                 <nav class="space-y-1" aria-label="Menu utama">
+                    <button id="tab-home" type="button" onclick="switchView('home')" class="flex w-full items-center justify-between px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 transition">Beranda</button>
                     <button id="tab-calc" type="button" onclick="switchView('calc')" class="flex w-full items-center justify-between px-3 py-2 rounded-lg text-sm font-semibold bg-emerald-50 text-emerald-900 transition">Hitung Patungan</button>
                     <button id="tab-track" type="button" onclick="switchView('track')" class="flex w-full items-center justify-between px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 transition">Track Bayar</button>
                     <button id="tab-history" type="button" onclick="switchView('history')" class="flex w-full items-center justify-between px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 transition">Riwayat</button>
@@ -137,6 +138,45 @@
             </nav>
         </div>
     </header>
+
+    <!-- View: Beranda (halaman pertama setelah login) -->
+    <section id="view-home" class="hidden max-w-2xl mx-auto px-4 sm:px-6 pt-10 pb-16">
+        <h2 id="home-greeting" class="font-display font-bold text-2xl text-slate-900">Halo!</h2>
+        <p id="home-date-line" class="text-sm text-slate-500 mt-1 mb-6"></p>
+
+        <div class="flex flex-wrap gap-2 mb-8">
+            <button type="button" onclick="switchView('calc')" class="px-4 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition active:scale-[0.99]">Hitung Patungan</button>
+            <button type="button" onclick="switchView('track')" class="px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold transition active:scale-[0.99]">Track Bayar</button>
+            <button type="button" onclick="switchView('history')" class="px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold transition active:scale-[0.99]">Riwayat</button>
+        </div>
+
+        <dl class="grid grid-cols-3 gap-4 border-y border-slate-200 py-5">
+            <div>
+                <dt class="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400">Total Patungan</dt>
+                <dd id="home-stat-total" class="font-display font-bold text-xl tabular-nums text-slate-900 mt-1">0</dd>
+            </div>
+            <div>
+                <dt class="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400">Bulan Ini</dt>
+                <dd id="home-stat-month" class="font-display font-bold text-xl tabular-nums text-slate-900 mt-1">0</dd>
+            </div>
+            <div>
+                <dt class="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400">Belum Lunas</dt>
+                <dd id="home-stat-outstanding" class="font-display font-bold text-xl tabular-nums text-emerald-700 mt-1">Rp 0</dd>
+                <p id="home-stat-outstanding-note" class="text-xs text-slate-400 mt-1"></p>
+            </div>
+        </dl>
+
+        <h3 class="text-xs font-semibold uppercase tracking-[0.14em] text-slate-400 mt-10 mb-4">Patungan Hari Ini</h3>
+        <div id="home-today-list" class="space-y-1"></div>
+        <div id="home-today-empty" class="hidden py-2">
+            <p class="font-semibold text-slate-700">Gaada patungan yang dilakukan di hari ini</p>
+            <button type="button" onclick="newTransaction()" class="mt-4 px-4 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold transition active:scale-[0.99]">+ Hitungan Baru</button>
+        </div>
+
+        <h3 class="text-xs font-semibold uppercase tracking-[0.14em] text-slate-400 mt-10 mb-3">Terakhir</h3>
+        <div id="home-tx-list" class="space-y-1"></div>
+        <button type="button" onclick="switchView('history')" class="mt-4 px-2 py-2 -ml-2 text-sm font-semibold text-emerald-700 hover:bg-emerald-50 rounded-lg transition">Lihat semua riwayat →</button>
+    </section>
 
     <!-- Main Container (View: Hitung Patungan) -->
     <main id="app-main" class="hidden max-w-2xl mx-auto px-4 sm:px-6 pt-10 pb-16">

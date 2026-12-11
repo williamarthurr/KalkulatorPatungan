@@ -148,8 +148,8 @@
         }
 
         // Daftar riwayat di modul Riwayat, terbaru di atas
-        function renderTxList() {
-            const container = document.getElementById('tx-list');
+        function renderTxList(containerId) {
+            const container = document.getElementById(containerId || 'tx-list');
             if (!container) return;
             const sorted = [...transactions].sort((a, b) => b.createdAt - a.createdAt);
             container.innerHTML = '';

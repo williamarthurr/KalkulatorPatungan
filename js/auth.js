@@ -131,7 +131,7 @@
             syncGlobalInputs();
             renderPeopleList();
             calculateAndRender();
-            switchView('calc');
+            switchView('home');
         }
 
         async function logout() {
@@ -141,6 +141,8 @@
                 serverMode = false;
             }
             currentUser = null;
+            transactions = [];
+            activeTxId = null;
             try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
             const shell = document.getElementById('app-shell');
             shell.classList.add('hidden');
