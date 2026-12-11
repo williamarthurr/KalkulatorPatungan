@@ -115,14 +115,20 @@
 
         function makeTransaction(data = {}) {
             const people = Array.isArray(data.people) && data.people.length
-                ? data.people.map((p, i) => ({
-                    id: Number(p.id) || i + 1,
-                    name: String(p.name || ''),
-                    price: Math.max(0, parseFloat(p.price) || 0),
-                    paid: !!p.paid,
-                    paidAt: p.paidAt || null
-                }))
-                : [{ id: 1, name: '', price: 0, paid: false, paidAt: null }];
+                ? data.people.map((p, i) => {
+                    const items = Array.isArray(p.items) && p.items.length
+                        ? p.items.map((it, j) => ({ id: Number(it.id) || j + 1, name: String(it.name || ''), price: Math.max(0, parseFloat(it.price) || 0) }))
+                        : [{ id: 1, name: '', price: Math.max(0, parseFloat(p.price) || 0) }];
+                    return {
+                        id: Number(p.id) || i + 1,
+                        name: String(p.name || ''),
+                        price: items.reduce((sum, it) => sum + it.price, 0),
+                        items,
+                        paid: !!p.paid,
+                        paidAt: p.paidAt || null
+                    };
+                })
+                : [{ id: 1, name: '', price: 0, items: [{ id: 1, name: '', price: 0 }], paid: false, paidAt: null }];
             return {
                 id: (typeof data.id === 'string' && data.id) ? data.id : 'tx-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
                 createdAt: Number(data.createdAt) || Number(data.patunganDate) || Date.now(),
@@ -157,8 +163,8 @@
                 discount: 0,
                 fees: 0,
                 people: [
-                    { id: 1, name: '', price: 0, paid: false, paidAt: null },
-                    { id: 2, name: '', price: 0, paid: false, paidAt: null }
+                    { id: 1, name: '', price: 0, items: [{ id: 1, name: '', price: 0 }], paid: false, paidAt: null },
+                    { id: 2, name: '', price: 0, items: [{ id: 1, name: '', price: 0 }], paid: false, paidAt: null }
                 ]
             };
         }
@@ -172,8 +178,8 @@
                 locked: false,
                 savedAt: null,
                 people: [
-                    { id: 1, name: '', price: 0, paid: false, paidAt: null },
-                    { id: 2, name: '', price: 0, paid: false, paidAt: null }
+                    { id: 1, name: '', price: 0, items: [{ id: 1, name: '', price: 0 }], paid: false, paidAt: null },
+                    { id: 2, name: '', price: 0, items: [{ id: 1, name: '', price: 0 }], paid: false, paidAt: null }
                 ]
             };
         }
@@ -195,7 +201,7 @@
                 let grand = 0;
                 let paidCount = 0;
                 tx.people.forEach(p => {
-                    grand += Math.max(0, (p.price || 0) - discPer + feePer);
+                    grand += Math.max(0, personTotal(p) - discPer + feePer);
                     if (p.paid) paidCount++;
                 });
                 const isActive = tx.id === activeTxId;

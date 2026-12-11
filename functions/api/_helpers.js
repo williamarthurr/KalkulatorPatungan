@@ -66,13 +66,24 @@ export function normalizeTransaction(raw) {
     const createdAt = Number(raw.createdAt) || Number(raw.patunganDate) || now;
     const patunganDate = Number(raw.patunganDate) || createdAt;
     const peopleRaw = Array.isArray(raw.people) ? raw.people.slice(0, 200) : [];
-    const people = peopleRaw.map((p, i) => ({
-        id: Number(p && p.id) || i + 1,
-        name: String((p && p.name) || '').slice(0, 100),
-        price: Math.max(0, Number(p && p.price) || 0),
-        paid: !!(p && p.paid),
-        paidAt: p && p.paidAt ? String(p.paidAt) : null
-    }));
+    const people = peopleRaw.map((p, i) => {
+        const itemsRaw = p && Array.isArray(p.items) && p.items.length ? p.items.slice(0, 100) : null;
+        const items = itemsRaw
+            ? itemsRaw.map((it, j) => ({
+                id: Number(it && it.id) || j + 1,
+                name: String((it && it.name) || '').slice(0, 100),
+                price: Math.max(0, Number(it && it.price) || 0)
+            }))
+            : [{ id: 1, name: '', price: Math.max(0, Number(p && p.price) || 0) }];
+        return {
+            id: Number(p && p.id) || i + 1,
+            name: String((p && p.name) || '').slice(0, 100),
+            price: items.reduce((sum, it) => sum + it.price, 0),
+            items,
+            paid: !!(p && p.paid),
+            paidAt: p && p.paidAt ? String(p.paidAt) : null
+        };
+    });
     if (!people.length) people.push({ id: 1, name: '', price: 0, paid: false, paidAt: null });
     const savedMs = raw.savedAt ? Date.parse(raw.savedAt) : NaN;
     return {

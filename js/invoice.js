@@ -1,7 +1,7 @@
         // Bangun gambar invoice kertas (PNG): lembar putih dengan shadow di atas
         // latar transparan, tepi bawah zigzag seperti kertas disobek, isi tabel ala invoice cetak.
         function generateInvoiceCanvas() {
-            const subtotal = state.people.reduce((sum, p) => sum + (p.price || 0), 0);
+            const subtotal = state.people.reduce((sum, p) => sum + personTotal(p), 0);
             const grandTotal = lastCalculatedResults.reduce((sum, r) => sum + r.finalTotal, 0);
             const count = lastCalculatedResults.length;
             const paidCount = lastCalculatedResults.filter(r => r.paid).length;
@@ -129,7 +129,7 @@
                 const rowTop = rowsTop + idx * rowH;
                 const base = rowTop + 24;
                 text(String(idx + 1), innerL, base, { font: '12.5px Inter, sans-serif', color: '#94a3b8' });
-                text(fitName(item.name + (item.paid ? ' ✓' : '')), nameL, base, { font: '600 13px Inter, sans-serif', color: '#0f172a' });
+                text(fitName(item.name + (item.itemCount > 1 ? ' • ' + item.itemCount + ' item' : '') + (item.paid ? ' ✓' : '')), nameL, base, { font: '600 13px Inter, sans-serif', color: '#0f172a' });
                 text(formatRupiah(item.basePrice), priceR, base, { font: '12.5px Inter, sans-serif', color: '#475569', align: 'right' });
                 text(`-${formatRupiah(item.personDiscount)}`, discR, base, { font: '12.5px Inter, sans-serif', color: '#059669', align: 'right' });
                 text(`+${formatRupiah(item.personFee)}`, feeR, base, { font: '12.5px Inter, sans-serif', color: '#475569', align: 'right' });

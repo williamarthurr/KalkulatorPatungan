@@ -48,15 +48,61 @@
             calculateAndRender();
         }
 
-        // Update nama atau harga per orang tanpa me-render ulang seluruh DOM input (menjaga fokus kursor)
-        function updatePersonField(id, field, value) {
+        // Total harga satu orang = jumlah semua itemnya (kompatibel data lama yang masih pakai field price)
+        function personTotal(person) {
+            if (Array.isArray(person.items)) return person.items.reduce((sum, it) => sum + (Number(it.price) || 0), 0);
+            return Number(person.price) || 0;
+        }
+
+        function ensureItems(person) {
+            if (!Array.isArray(person.items) || !person.items.length) {
+                person.items = [{ id: 1, name: '', price: Number(person.price) || 0 }];
+            }
+            person.price = personTotal(person);
+            return person.items;
+        }
+
+        function addItem(personId) {
+            const person = state.people.find(p => p.id === personId);
+            if (!person) return;
+            const items = ensureItems(person);
+            const itemId = items.reduce((max, it) => Math.max(max, it.id), 0) + 1;
+            items.push({ id: itemId, name: '', price: 0 });
+            renderPeopleList();
+            calculateAndRender();
+            const el = document.getElementById(`item-name-input-${personId}-${itemId}`);
+            if (el) el.focus();
+        }
+
+        function removeItem(personId, itemId) {
+            const person = state.people.find(p => p.id === personId);
+            if (!person) return;
+            const items = ensureItems(person);
+            if (items.length <= 1) {
+                items[0].name = '';
+                items[0].price = 0;
+            } else {
+                person.items = items.filter(it => it.id !== itemId);
+            }
+            person.price = personTotal(person);
+            renderPeopleList();
+            calculateAndRender();
+        }
+
+        // Update nama orang / nama & harga item tanpa me-render ulang seluruh DOM input (menjaga fokus kursor)
+        function updatePersonField(id, field, value, itemId) {
             const person = state.people.find(p => p.id === id);
             if (!person) return;
 
             if (field === 'name') {
                 person.name = value;
-            } else if (field === 'price') {
-                person.price = Math.max(0, parseFloat(value) || 0);
+            } else if (field === 'itemName') {
+                const item = ensureItems(person).find(it => it.id === itemId);
+                if (item) item.name = value;
+            } else if (field === 'itemPrice') {
+                const item = ensureItems(person).find(it => it.id === itemId);
+                if (item) item.price = Math.max(0, parseFloat(value) || 0);
+                person.price = personTotal(person);
             }
             calculateAndRender();
         }
@@ -75,7 +121,7 @@
         // Kalkulasi utama & perbarui tampilan angka (Strictly Bagi Rata & Tanpa Pembulatan)
         function calculateAndRender() {
             const count = state.people.length;
-            const subtotal = state.people.reduce((sum, p) => sum + (p.price || 0), 0);
+            const subtotal = state.people.reduce((sum, p) => sum + personTotal(p), 0);
 
             // Hitung bagian bagi rata per orang
             const discPerPerson = count > 0 ? state.discount / count : 0;
@@ -84,19 +130,11 @@
             // Update badge jumlah orang
             document.getElementById('badge-people-count').textContent = `${count} Orang`;
 
-            // Update Info Banner
-            const infoBanner = document.getElementById('info-banner');
-            infoBanner.innerHTML = `
-                <span>Bagi rata (${count} orang)</span>
-                <span class="tabular-nums text-emerald-700">Diskon/orang −${formatRupiah(discPerPerson)}</span>
-                <span class="tabular-nums">Biaya/orang +${formatRupiah(feePerPerson)}</span>
-            `;
-
             let grandTotalFinal = 0;
             lastCalculatedResults = [];
 
             state.people.forEach((person, idx) => {
-                const basePrice = person.price || 0;
+                const basePrice = personTotal(person);
                 // Rumus: Harga Pesanan - (Total Diskon / Jumlah Orang) + (Total Biaya Lainnya / Jumlah Orang)
                 const finalTotal = Math.max(0, basePrice - discPerPerson + feePerPerson);
                 grandTotalFinal += finalTotal;
@@ -108,7 +146,8 @@
                     personDiscount: discPerPerson,
                     personFee: feePerPerson,
                     finalTotal,
-                    paid: !!person.paid
+                    paid: !!person.paid,
+                    itemCount: ensureItems(person).length
                 });
 
                 // Update DOM rincian per orang
@@ -117,7 +156,7 @@
 
                 if (breakdownEl) {
                     breakdownEl.innerHTML = `
-                        Menu <span class="font-medium text-slate-700">${formatRupiah(basePrice)}</span> 
+                        Subtotal <span class="font-medium text-slate-700">${formatRupiah(basePrice)}</span> <span class="text-slate-400">(${ensureItems(person).length} item)</span>
                         <span class="text-emerald-600 font-medium">-${formatRupiah(discPerPerson)}</span> 
                         <span class="text-slate-600 font-medium">+${formatRupiah(feePerPerson)}</span>
                     `;
