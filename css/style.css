@@ -1,7 +1,7 @@
 /* Splitbill Forever — gaya kustom di luar Tailwind */
 /* Sidebar: jadi drawer geser di mobile, diam di desktop */
         @media (max-width: 1023.5px) {
-            #app-sidebar { position: fixed; top: 0; left: 0; bottom: 0; z-index: 40; transform: translateX(-105%); transition: transform .25s ease; }
+            #app-sidebar { position: fixed; top: 0; left: 0; bottom: 0; z-index: 40; transform: translateX(-105%); }
             #app-sidebar.open { transform: translateX(0); }
         }
 
@@ -26,3 +26,14 @@
 .scroll-list::-webkit-scrollbar { width: 6px; }
 .scroll-list::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
 .scroll-list::-webkit-scrollbar-track { background: transparent; }
+
+/* Tekan tombol: kurva spring (settle) agar lepasannya ada overshoot tipis */
+body button.transition { transition-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+/* Fokus keyboard yang jelas di luar input (input sudah punya ring sendiri) */
+button:focus-visible, a:focus-visible { outline: 2px solid #059669; outline-offset: 2px; }
+
+/* Reduced motion: matikan semua transisi/animasi CSS (animasi JS snap langsung) */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}

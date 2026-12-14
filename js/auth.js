@@ -7,10 +7,12 @@
 
         function switchAuthMode(mode) {
             authMode = mode === 'register' ? 'register' : 'login';
-            const active = 'py-2 text-sm font-semibold rounded-md bg-white text-slate-900 shadow-sm transition';
-            const inactive = 'py-2 text-sm font-semibold rounded-md text-slate-500 hover:text-slate-700 transition';
+            const active = 'relative py-2 text-sm font-semibold rounded-md text-slate-900 transition';
+            const inactive = 'relative py-2 text-sm font-semibold rounded-md text-slate-500 hover:text-slate-700 transition';
             document.getElementById('auth-tab-login').className = authMode === 'login' ? active : inactive;
             document.getElementById('auth-tab-register').className = authMode === 'register' ? active : inactive;
+            const activeAuthBtn = document.getElementById(authMode === 'login' ? 'auth-tab-login' : 'auth-tab-register');
+            animatePillTo(document.getElementById('auth-pill'), pillTargetFor(activeAuthBtn));
             document.getElementById('auth-title').textContent = authMode === 'register' ? 'Buat ID Sahabat' : 'Selamat datang';
             document.getElementById('auth-subtitle').textContent = authMode === 'register' ? 'Cukup ID Sahabat & password, langsung bisa split bill.' : 'Masuk dengan ID Sahabat kamu buat lanjut split bill.';
             document.getElementById('auth-submit').textContent = authMode === 'register' ? 'Daftar' : 'Masuk';

@@ -12,9 +12,37 @@
             const unpaidEl = document.getElementById('track-stat-unpaid');
             const progressEl = document.getElementById('track-progress');
             if (countEl) countEl.textContent = `${paidResults.length}/${state.people.length}`;
-            if (paidEl) paidEl.textContent = formatRupiah(paidTotal);
+            // Nominal terkumpul & progress digerakkan spring saat Track terlihat;
+            // saat tersembunyi (mis. sedang mengetik di Hitung) langsung set nilai.
+            const trackVisible = !document.getElementById('view-track').classList.contains('hidden');
+            if (paidEl) {
+                const prevPaid = parseFloat(paidEl.dataset.displayed ?? paidEl.dataset.value ?? '0') || 0;
+                paidEl.dataset.value = String(paidTotal);
+                if (trackVisible) {
+                    animateProp(paidEl, prevPaid, paidTotal, 'settle', (v) => {
+                        paidEl.dataset.displayed = String(v);
+                        paidEl.textContent = formatRupiah(Math.round(v));
+                    }, () => { paidEl.dataset.displayed = String(paidTotal); paidEl.textContent = formatRupiah(paidTotal); });
+                } else {
+                    paidEl.dataset.displayed = String(paidTotal);
+                    paidEl.textContent = formatRupiah(paidTotal);
+                }
+            }
             if (unpaidEl) unpaidEl.textContent = formatRupiah(Math.max(0, grandTotal - paidTotal));
-            if (progressEl) progressEl.style.width = grandTotal > 0 ? `${Math.round((paidTotal / grandTotal) * 100)}%` : '0%';
+            if (progressEl) {
+                const pct = grandTotal > 0 ? (paidTotal / grandTotal) * 100 : 0;
+                const prevPct = parseFloat(progressEl.dataset.displayed ?? progressEl.dataset.value ?? '0') || 0;
+                progressEl.dataset.value = String(pct);
+                if (trackVisible) {
+                    animateProp(progressEl, prevPct, pct, 'settle', (v) => {
+                        progressEl.dataset.displayed = String(v);
+                        progressEl.style.width = `${Math.max(0, Math.min(100, v))}%`;
+                    }, () => { progressEl.dataset.displayed = String(pct); progressEl.style.width = `${pct}%`; });
+                } else {
+                    progressEl.dataset.displayed = String(pct);
+                    progressEl.style.width = `${pct}%`;
+                }
+            }
             const dateInput = document.getElementById('track-date');
             if (dateInput) dateInput.value = trackDate;
 
@@ -55,22 +83,23 @@
                 row.className = 'flex items-center justify-between gap-3 py-4 border-b border-slate-100';
                 row.innerHTML = `
                     <div class="flex items-center gap-3 min-w-0">
-                        <span class="w-9 h-9 rounded-full ${person.paid ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-500'} text-sm font-bold flex items-center justify-center shrink-0">${person.paid ? '✓' : escapeHtml(name.charAt(0).toUpperCase())}</span>
+                        <span data-track-avatar="${person.id}" class="w-9 h-9 rounded-full ${person.paid ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-500'} text-sm font-bold flex items-center justify-center shrink-0">${person.paid ? '✓' : escapeHtml(name.charAt(0).toUpperCase())}</span>
                         <div class="min-w-0">
                             <p class="font-semibold text-slate-800 truncate">${escapeHtml(name)}</p>
                             <p class="text-xs text-slate-400 tabular-nums">Bayar ${formatRupiah(amount)} • ${result && result.itemCount ? result.itemCount + ' item • ' : ''}${person.paid ? 'lunas' + (person.paidAt ? ' • ' + formatTxDate(new Date(person.paidAt).getTime()) : '') : 'belum bayar'}</p>
                         </div>
                     </div>
                     <button onclick="togglePaid(${person.id})" type="button" title="${person.paid ? 'Klik untuk batalkan' : 'Tandai sudah bayar'}"
-                        class="shrink-0 px-3 py-2 text-xs sm:text-sm font-semibold rounded-full transition active:scale-95 ${person.paid ? 'bg-emerald-600 text-white hover:bg-emerald-500' : 'border border-slate-300 text-slate-600 hover:border-emerald-500 hover:text-emerald-700'}">
-                        ${person.paid ? '✓ Sudah Bayar' : 'Sudah Bayar'}
+                        class="shrink-0 px-3 py-2 text-xs sm:text-sm font-semibold rounded-full transition active:scale-[0.97] ${person.paid ? 'bg-emerald-600 text-white hover:bg-emerald-500' : 'border border-slate-300 text-slate-600 hover:border-emerald-500 hover:text-emerald-700'}">
+                        ${person.paid ? '✓ Lunas' : 'Tandai Lunas'}
                     </button>
                 `;
                 container.appendChild(row);
             });
         }
 
-        // Buka/tutup sidebar di mobile (di desktop sidebar selalu tampil)
+        // Buka/tutup sidebar di mobile (di desktop sidebar selalu tampil).
+        // Gerakan digerakkan spring soft lewat JS; CSS tidak lagi men-transition transform.
         function toggleSidebar(open) {
             const sidebar = document.getElementById('app-sidebar');
             const backdrop = document.getElementById('sidebar-backdrop');
@@ -78,6 +107,59 @@
             const willOpen = typeof open === 'boolean' ? open : !sidebar.classList.contains('open');
             sidebar.classList.toggle('open', willOpen);
             backdrop.classList.toggle('hidden', !willOpen);
+            if (!window.matchMedia('(max-width: 1023.5px)').matches) { sidebar.style.transform = ''; return; }
+            animateProp(sidebar, willOpen ? 0 : 1, willOpen ? 1 : 0, 'soft', (v) => {
+                sidebar.style.transform = `translateX(${(v - 1) * 105}%)`;
+            }, () => { if (!willOpen) sidebar.style.transform = ''; });
+        }
+
+        // Sliding pill: indikator aktif (sidebar & tab auth) meluncur spring ke tombol aktif.
+        // Posisi/ukuran terakhir disimpan di dataset supaya perpindahan selalu dari titik saat ini.
+        function animatePillTo(pill, target) {
+            if (!pill || !target.width) return;
+            const from = {
+                top: parseFloat(pill.dataset.top ?? target.top),
+                left: parseFloat(pill.dataset.left ?? target.left),
+                width: parseFloat(pill.dataset.width ?? target.width),
+                height: parseFloat(pill.dataset.height ?? target.height)
+            };
+            animateProp(pill, 0, 1, 'soft', (v) => {
+                const cur = {
+                    top: from.top + (target.top - from.top) * v,
+                    left: from.left + (target.left - from.left) * v,
+                    width: Math.max(0, from.width + (target.width - from.width) * v),
+                    height: Math.max(0, from.height + (target.height - from.height) * v)
+                };
+                pill.dataset.top = cur.top;
+                pill.dataset.left = cur.left;
+                pill.dataset.width = cur.width;
+                pill.dataset.height = cur.height;
+                pill.style.transform = `translate(${cur.left}px, ${cur.top}px)`;
+                pill.style.width = `${cur.width}px`;
+                pill.style.height = `${cur.height}px`;
+            }, () => {
+                pill.dataset.top = target.top;
+                pill.dataset.left = target.left;
+                pill.dataset.width = target.width;
+                pill.dataset.height = target.height;
+                pill.style.transform = `translate(${target.left}px, ${target.top}px)`;
+                pill.style.width = `${target.width}px`;
+                pill.style.height = `${target.height}px`;
+            });
+        }
+
+        function pillTargetFor(btn) {
+            return btn ? { top: btn.offsetTop, left: btn.offsetLeft, width: btn.offsetWidth, height: btn.offsetHeight } : null;
+        }
+
+        // Pasang ulang pill ke tombol aktif (dipanggil saat resize/load)
+        function snapNavPills() {
+            const navPill = document.getElementById('nav-pill');
+            const activeNavBtn = document.querySelector('#app-sidebar nav button.text-emerald-900');
+            if (navPill && activeNavBtn) animatePillTo(navPill, pillTargetFor(activeNavBtn));
+            const authPill = document.getElementById('auth-pill');
+            const activeAuthBtn = document.querySelector('#auth-tab-login.text-slate-900, #auth-tab-register.text-slate-900');
+            if (authPill && activeAuthBtn) animatePillTo(authPill, pillTargetFor(activeAuthBtn));
         }
 
         // Pindah antara modul Beranda, Hitung Split Bill, Track Bayar & Riwayat.
@@ -95,19 +177,31 @@
             document.getElementById('view-home').classList.toggle('hidden', !isHome);
             document.getElementById('view-track').classList.toggle('hidden', !isTrack);
             document.getElementById('view-history').classList.toggle('hidden', !isHistory);
-            const active = 'flex w-full items-center justify-between px-3 py-2 rounded-lg text-sm font-semibold bg-emerald-50 text-emerald-900 transition';
-            const inactive = 'flex w-full items-center justify-between px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 transition';
+            const active = 'relative flex w-full items-center justify-between px-3 py-2 rounded-lg text-sm font-semibold text-emerald-900 transition';
+            const inactive = 'relative flex w-full items-center justify-between px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 transition';
             const tabHome = document.getElementById('tab-home');
-            if (tabHome) tabHome.className = isHome ? active : inactive;
-            document.getElementById('tab-calc').className = isCalc ? active : inactive;
-            document.getElementById('tab-track').className = isTrack ? active : inactive;
+            const tabCalc = document.getElementById('tab-calc');
+            const tabTrack = document.getElementById('tab-track');
             const tabHistory = document.getElementById('tab-history');
+            if (tabHome) tabHome.className = isHome ? active : inactive;
+            if (tabCalc) tabCalc.className = isCalc ? active : inactive;
+            if (tabTrack) tabTrack.className = isTrack ? active : inactive;
             if (tabHistory) tabHistory.className = isHistory ? active : inactive;
+            const activeNavBtn = isHome ? tabHome : isTrack ? tabTrack : isHistory ? tabHistory : tabCalc;
+            animatePillTo(document.getElementById('nav-pill'), pillTargetFor(activeNavBtn));
             if (isHome) renderHome();
             if (isTrack) { resolveTrackDate(); renderTrackList(); }
             if (isHistory) renderTxList();
             toggleSidebar(false);
             window.scrollTo(0, 0);
+            // Panel yang masuk fade + geser 6px (preset fade) supaya perpindahan konteks terasa halus
+            const incoming = document.getElementById(isHome ? 'view-home' : isTrack ? 'view-track' : isHistory ? 'view-history' : 'app-main');
+            if (incoming) {
+                animateProp(incoming, 0, 1, 'fade', (v) => {
+                    incoming.style.opacity = clamp01(v);
+                    incoming.style.transform = `translateY(${(1 - v) * 6}px)`;
+                }, () => { incoming.style.opacity = ''; incoming.style.transform = ''; });
+            }
         }
 
         // Beranda: sapaan, statistik akun ini, split bill hari ini & akses cepat riwayat
@@ -206,12 +300,27 @@
             if (newBtn) newBtn.classList.toggle('hidden', fromHistory);
             const saveBtn = document.getElementById('btn-save');
             if (saveBtn) {
+                const wasLocked = saveBtn.dataset.locked === '1';
                 saveBtn.disabled = locked;
                 saveBtn.classList.toggle('opacity-40', locked);
                 saveBtn.classList.toggle('pointer-events-none', locked);
+                saveBtn.textContent = locked ? '✓ Tersimpan' : 'Simpan';
+                saveBtn.dataset.locked = locked ? '1' : '0';
+                if (locked && !wasLocked) animatePop(saveBtn);
             }
             const editBtn = document.getElementById('btn-edit');
             if (editBtn) editBtn.classList.toggle('hidden', !(locked || fromHistory));
+            const lockedNotice = document.getElementById('locked-notice');
+            if (lockedNotice) {
+                const wasHidden = lockedNotice.classList.contains('hidden');
+                lockedNotice.classList.toggle('hidden', !locked);
+                if (locked && wasHidden) {
+                    animateProp(lockedNotice, 0, 1, 'fade', (v) => {
+                        lockedNotice.style.opacity = clamp01(v);
+                        lockedNotice.style.transform = `translateY(${(1 - v) * 4}px)`;
+                    }, () => { lockedNotice.style.opacity = ''; lockedNotice.style.transform = ''; });
+                }
+            }
             const status = document.getElementById('save-status');
             if (status) {
                 status.textContent = guestMode ? 'Mode tamu' : (locked ? `Tersimpan • ${formatTxDateOnly(getPatunganTs())}` : 'Belum disimpan');
@@ -219,18 +328,57 @@
             }
         }
 
+        // Baris masuk: fade + geser 6px (preset fade). Hanya untuk baris yang baru ditambah.
+        function animateRowIn(el) {
+            if (!el || prefersReducedMotion()) return;
+            animateProp(el, 0, 1, 'fade', (v) => {
+                el.style.opacity = clamp01(v);
+                el.style.transform = `translateY(${(1 - v) * 6}px)`;
+            }, () => { el.style.opacity = ''; el.style.transform = ''; });
+        }
+
+        // Baris keluar: fade lalu commit penghapusan. Render ulang di tengah jalan
+        // akan me-flush commit lebih dulu (lihat renderPeopleList), jadi data selalu konsisten.
+        const pendingRemovals = new Map();
+        function animateRowOut(el, key, commit) {
+            if (!el || prefersReducedMotion()) { commit(false); return; }
+            if (pendingRemovals.has(key)) return;
+            pendingRemovals.set(key, { el, commit });
+            el.style.pointerEvents = 'none';
+            animateProp(el, 1, 0, 'fade', (v) => {
+                el.style.opacity = clamp01(v);
+                el.style.transform = `translateY(${(1 - v) * -4}px)`;
+            }, () => {
+                pendingRemovals.delete(key);
+                el.style.pointerEvents = '';
+                commit(false);
+            });
+        }
+
+        function flushPendingRemovals() {
+            if (!pendingRemovals.size) return;
+            for (const [key, entry] of [...pendingRemovals.entries()]) {
+                pendingRemovals.delete(key);
+                if (springCancels.has(entry.el)) springCancels.get(entry.el)();
+                entry.commit(true);
+            }
+        }
+
         // Render ulang baris daftar orang (tiap orang bisa punya banyak item)
         function renderPeopleList() {
             const container = document.getElementById('people-list');
+            if (!container) return;
+            flushPendingRemovals();
             container.innerHTML = '';
 
             state.people.forEach((person, index) => {
                 const items = ensureItems(person);
                 const card = document.createElement('div');
-                card.className = 'py-4 border-b border-slate-100';
+                card.className = 'rounded-2xl border border-slate-200 bg-white p-4 shadow-sm';
+                card.dataset.personCard = person.id;
 
                 const itemsHtml = items.map((item, itemIdx) => `
-                    <div class="flex items-center gap-2">
+                    <div data-item-row="${person.id}-${item.id}" class="flex items-center gap-2">
                         <span class="w-14 shrink-0 text-sm text-slate-500">Item ${itemIdx + 1}</span>
                         <div class="relative flex-1 max-w-[190px]">
                             <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 text-xs font-semibold pointer-events-none">Rp</span>
@@ -289,19 +437,23 @@
             syncLockUI();
         }
 
-        // Tampilkan notifikasi toast
+        // Tampilkan notifikasi toast (spring settle masuk, fade keluar)
         let toastTimeout;
+        function applyToastPos(toast, v) {
+            toast.style.opacity = clamp01(v);
+            toast.style.transform = `translate(-50%, ${(1 - v) * 16}px)`;
+        }
         function showToast(message) {
             const toast = document.getElementById('toast');
             const toastMsg = document.getElementById('toast-message');
             toastMsg.textContent = message;
 
-            toast.classList.remove('opacity-0', 'translate-y-4');
-            toast.classList.add('opacity-100', 'translate-y-0');
-
             clearTimeout(toastTimeout);
+            animateProp(toast, 0, 1, 'settle', (v) => applyToastPos(toast, v));
             toastTimeout = setTimeout(() => {
-                toast.classList.remove('opacity-100', 'translate-y-0');
-                toast.classList.add('opacity-0', 'translate-y-4');
+                animateProp(toast, 1, 0, 'fade', (v) => applyToastPos(toast, v), () => {
+                    toast.style.opacity = '';
+                    toast.style.transform = '';
+                });
             }, 2600);
         }

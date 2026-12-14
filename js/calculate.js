@@ -30,6 +30,7 @@
             state.people.push(newPerson);
             renderPeopleList();
             calculateAndRender();
+            animateRowIn(document.querySelector(`[data-person-card="${newPerson.id}"]`));
 
             if (shouldFocus) {
                 const inputEl = document.getElementById(`name-input-${newPerson.id}`);
@@ -37,15 +38,21 @@
             }
         }
 
-        // Hapus baris orang berdasarkan ID
+        // Hapus baris orang berdasarkan ID (fade keluar dulu, baru commit di animateRowOut)
         function removePerson(id) {
             if (state.people.length <= 1) {
                 showToast('Minimal harus ada 1 orang dalam daftar');
                 return;
             }
-            state.people = state.people.filter(p => p.id !== id);
-            renderPeopleList();
-            calculateAndRender();
+            const card = document.querySelector(`[data-person-card="${id}"]`);
+            animateRowOut(card, `person:${id}`, (flushed) => {
+                const before = state.people.length;
+                state.people = state.people.filter(p => p.id !== id);
+                if (!flushed && state.people.length !== before) {
+                    renderPeopleList();
+                    calculateAndRender();
+                }
+            });
         }
 
         // Total harga satu orang = jumlah semua itemnya (kompatibel data lama yang masih pakai field price)
@@ -70,6 +77,7 @@
             items.push({ id: itemId, name: '', price: 0 });
             renderPeopleList();
             calculateAndRender();
+            animateRowIn(document.querySelector(`[data-item-row="${personId}-${itemId}"]`));
             const el = document.getElementById(`item-price-input-${personId}-${itemId}`);
             if (el) el.focus();
         }
@@ -78,15 +86,32 @@
             const person = state.people.find(p => p.id === personId);
             if (!person) return;
             const items = ensureItems(person);
+            // Item terakhir tidak dihapus barisnya, hanya dikosongkan (tanpa animasi keluar)
             if (items.length <= 1) {
                 items[0].name = '';
                 items[0].price = 0;
-            } else {
-                person.items = items.filter(it => it.id !== itemId);
+                person.price = personTotal(person);
+                renderPeopleList();
+                calculateAndRender();
+                return;
             }
-            person.price = personTotal(person);
-            renderPeopleList();
-            calculateAndRender();
+            const row = document.querySelector(`[data-item-row="${personId}-${itemId}"]`);
+            animateRowOut(row, `item:${personId}:${itemId}`, (flushed) => {
+                const p = state.people.find(x => x.id === personId);
+                if (!p) return;
+                const its = ensureItems(p);
+                if (its.length <= 1) {
+                    its[0].name = '';
+                    its[0].price = 0;
+                } else {
+                    p.items = its.filter(it => it.id !== itemId);
+                }
+                p.price = personTotal(p);
+                if (!flushed) {
+                    renderPeopleList();
+                    calculateAndRender();
+                }
+            });
         }
 
         // Update nama orang / nama & harga item tanpa me-render ulang seluruh DOM input (menjaga fokus kursor)
@@ -115,7 +140,11 @@
             person.paidAt = person.paid ? new Date().toISOString() : null;
             renderPeopleList();
             calculateAndRender();
-            if (person.paid) showToast(`${person.name.trim() || 'Dia'} sudah bayar`);
+            if (person.paid) {
+                showToast(`${person.name.trim() || 'Dia'} sudah bayar`);
+                const avatarEl = document.querySelector(`[data-track-avatar="${person.id}"]`);
+                if (avatarEl) animatePop(avatarEl);
+            }
         }
 
         // Kalkulasi utama & perbarui tampilan angka (Strictly Bagi Rata & Tanpa Pembulatan)

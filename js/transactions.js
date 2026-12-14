@@ -130,8 +130,7 @@
             if (!modal || !input) return;
             input.value = '';
             syncEditConfirmBtn('');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
+            showMotionModal(modal);
             input.focus();
         }
 
@@ -143,8 +142,7 @@
         function closeEditConfirm() {
             const modal = document.getElementById('edit-confirm-modal');
             if (!modal) return;
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
+            hideMotionModal(modal);
             const input = document.getElementById('edit-confirm-input');
             if (input) input.value = '';
             syncEditConfirmBtn('');
@@ -207,6 +205,8 @@
         }
 
         function activateTransaction(tx) {
+            // Selesaikan dulu penghapusan baris yang masih animasi di transaksi lama
+            if (typeof flushPendingRemovals === 'function') flushPendingRemovals();
             activeTxId = tx.id;
             state = { discount: tx.discount || 0, fees: tx.fees || 0, people: tx.people, patunganDate: tx.patunganDate || tx.createdAt || Date.now(), locked: !!tx.locked, savedAt: tx.savedAt || null };
             nextId = state.people.reduce((max, p) => Math.max(max, p.id), 0) + 1;

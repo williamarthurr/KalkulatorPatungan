@@ -211,13 +211,11 @@
             imgEl.src = canvas.toDataURL('image/png');
 
             const modal = document.getElementById('invoice-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
+            showMotionModal(modal);
         }
 
         // Tutup modal preview invoice
         function closeInvoicePreview() {
             const modal = document.getElementById('invoice-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
+            hideMotionModal(modal);
         }

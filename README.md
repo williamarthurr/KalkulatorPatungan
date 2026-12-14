@@ -8,7 +8,7 @@ Aplikasi split bill order makan: diskon voucher dan biaya lain (ongkir, layanan)
 - **Sidebar** dengan modul Hitung Split Bill, Track Bayar & Riwayat
 - **Riwayat hitungan** — tiap hitungan tersimpan dengan tanggal split bill-nya, bisa dibuka lagi atau dihapus
 - **Hitungan Baru** untuk mulai split bill berikutnya
-- **Track Bayar** — tandai siapa yang sudah bayar (klik "Sudah Bayar"), lengkap dengan tanggal split bill & tanggal lunas per orang
+- **Track Bayar** — tandai siapa yang sudah bayar (klik "Tandai Lunas"), lengkap dengan tanggal split bill & tanggal lunas per orang
 - **Invoice kertas** — preview & download PNG bergaya lembar kertas/invoice cetak
 
 ## Struktur Folder
@@ -19,6 +19,7 @@ Aplikasi split bill order makan: diskon voucher dan biaya lain (ongkir, layanan)
 ├── css/
 │   └── style.css       # gaya kustom (sidebar drawer di mobile)
 └── js/
+    ├── motion.js       # spring physics (d3motion): animasi view, modal, drawer, toast, angka Track
     ├── utils.js        # helper: format rupiah/tanggal, escape HTML, hash password
     ├── state.js        # state global aplikasi & transaksi aktif
     ├── api.js          # client API Cloudflare (Functions + D1), fallback lokal

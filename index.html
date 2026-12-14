@@ -51,9 +51,10 @@
                 </div>
             </div>
 
-            <div class="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-lg mb-6" role="tablist" aria-label="Masuk atau daftar">
-                <button id="auth-tab-login" type="button" onclick="switchAuthMode('login')" class="py-2 text-sm font-semibold rounded-md bg-white text-slate-900 shadow-sm transition">Masuk</button>
-                <button id="auth-tab-register" type="button" onclick="switchAuthMode('register')" class="py-2 text-sm font-semibold rounded-md text-slate-500 hover:text-slate-700 transition">Daftar</button>
+            <div class="relative grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-lg mb-6" role="tablist" aria-label="Masuk atau daftar">
+                <span id="auth-pill" aria-hidden="true" class="pointer-events-none absolute left-0 top-0 rounded-md bg-white shadow-sm"></span>
+                <button id="auth-tab-login" type="button" onclick="switchAuthMode('login')" class="relative py-2 text-sm font-semibold rounded-md text-slate-900 transition">Masuk</button>
+                <button id="auth-tab-register" type="button" onclick="switchAuthMode('register')" class="relative py-2 text-sm font-semibold rounded-md text-slate-500 hover:text-slate-700 transition">Daftar</button>
             </div>
 
             <h2 id="auth-title" class="font-display font-bold text-xl text-slate-900">Selamat datang</h2>
@@ -69,7 +70,7 @@
                     <input type="password" id="auth-password" autocomplete="current-password" placeholder="••••••" class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-lg text-slate-900 placeholder:text-slate-300 focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition">
                 </div>
                 <p id="auth-error" class="hidden text-sm text-rose-600" role="alert"></p>
-                <button id="auth-submit" type="submit" class="w-full py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm rounded-lg transition active:scale-[0.99]">Masuk</button>
+                <button id="auth-submit" type="submit" class="w-full py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm rounded-lg transition active:scale-[0.97]">Masuk</button>
             </form>
 
             <p id="auth-toggle-text" class="text-sm text-slate-500 text-center mt-5">Belum punya ID? <button type="button" onclick="switchAuthMode('register')" class="font-semibold text-emerald-700 hover:underline">Daftar sekarang</button></p>
@@ -86,11 +87,12 @@
             </div>
 
             <div class="flex-1 overflow-y-auto px-3 py-4">
-                <nav class="space-y-1" aria-label="Menu utama">
-                    <button id="tab-home" type="button" onclick="switchView('home')" class="flex w-full items-center justify-between px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 transition">Beranda</button>
-                    <button id="tab-calc" type="button" onclick="switchView('calc')" class="flex w-full items-center justify-between px-3 py-2 rounded-lg text-sm font-semibold bg-emerald-50 text-emerald-900 transition">Hitung Split Bill</button>
-                    <button id="tab-track" type="button" onclick="switchView('track')" class="flex w-full items-center justify-between px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 transition">Track Bayar</button>
-                    <button id="tab-history" type="button" onclick="switchView('history')" class="flex w-full items-center justify-between px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 transition">Riwayat</button>
+                <nav class="relative space-y-1" aria-label="Menu utama">
+                    <span id="nav-pill" aria-hidden="true" class="pointer-events-none absolute left-0 top-0 rounded-lg bg-emerald-50"></span>
+                    <button id="tab-home" type="button" onclick="switchView('home')" class="relative flex w-full items-center justify-between px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 transition">Beranda</button>
+                    <button id="tab-calc" type="button" onclick="switchView('calc')" class="relative flex w-full items-center justify-between px-3 py-2 rounded-lg text-sm font-semibold text-emerald-900 transition">Hitung Split Bill</button>
+                    <button id="tab-track" type="button" onclick="switchView('track')" class="relative flex w-full items-center justify-between px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 transition">Track Bayar</button>
+                    <button id="tab-history" type="button" onclick="switchView('history')" class="relative flex w-full items-center justify-between px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 transition">Riwayat</button>
                 </nav>
             </div>
 
@@ -164,10 +166,18 @@
             <input type="date" id="calc-date" onchange="setCalcDate(this.value)" class="px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm tabular-nums text-slate-800 focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition disabled:opacity-50">
             <span id="save-status" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-500">Belum disimpan</span>
             <span class="flex-1"></span>
-            <button type="button" id="btn-new-tx" onclick="newTransaction()" class="px-4 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold transition active:scale-[0.99] flex items-center gap-1.5">
+            <button type="button" id="btn-new-tx" onclick="newTransaction()" class="px-4 py-2.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm font-semibold transition active:scale-[0.97] flex items-center gap-1.5">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg>
                 Hitungan Baru
             </button>
+        </div>
+
+        <!-- Pemberitahuan terkunci: muncul setelah Simpan, Edit bisa diklik dari sini -->
+        <div id="locked-notice" class="hidden mb-5 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3">
+            <div class="flex items-center justify-between gap-3">
+                <p class="text-sm text-emerald-900"><span class="font-semibold">Hitungan tersimpan.</span> Form dikunci — ketuk Edit kalau mau mengubah.</p>
+                <button type="button" onclick="requestEdit()" class="shrink-0 px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold transition active:scale-[0.97]">Edit</button>
+            </div>
         </div>
 
         <!-- Section 1: Pengaturan Global -->
@@ -207,7 +217,7 @@
             </div>
 
             <!-- Container List Orang -->
-            <div id="people-list">
+            <div id="people-list" class="space-y-3">
                 <!-- Baris orang di-render dinamis oleh JS -->
             </div>
 
@@ -220,8 +230,8 @@
             </button>
 
             <div class="mt-5 flex flex-wrap items-center gap-2">
-                <button type="button" id="btn-save" onclick="saveCalculation()" class="px-6 py-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition active:scale-[0.99]">Simpan</button>
-                <button type="button" id="btn-edit" onclick="requestEdit()" class="hidden px-4 py-3 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold transition active:scale-[0.99]">Edit</button>
+                <button type="button" id="btn-save" onclick="saveCalculation()" class="px-6 py-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition active:scale-[0.97]">Simpan</button>
+                <button type="button" id="btn-edit" onclick="requestEdit()" class="hidden px-4 py-3 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold transition active:scale-[0.97]">Edit</button>
             </div>
         </section>
 
@@ -255,13 +265,13 @@
 
             <!-- Tombol Download & Preview Invoice -->
             <div class="flex flex-col sm:flex-row gap-3">
-                <button onclick="downloadInvoice()" type="button" class="flex-1 py-3 px-5 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm rounded-lg flex items-center justify-center gap-2 transition active:scale-[0.99]">
+                <button onclick="downloadInvoice()" type="button" class="flex-1 py-3 px-5 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm rounded-lg flex items-center justify-center gap-2 transition active:scale-[0.97]">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                     </svg>
                     Download Invoice
                 </button>
-                <button onclick="openInvoicePreview()" type="button" class="py-3 px-5 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm rounded-lg border border-slate-300 flex items-center justify-center gap-2 transition active:scale-[0.99]">
+                <button onclick="openInvoicePreview()" type="button" class="py-3 px-5 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm rounded-lg border border-slate-300 flex items-center justify-center gap-2 transition active:scale-[0.97]">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                         <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
@@ -276,7 +286,7 @@
     <!-- View: Track Bayar (terpisah dari kalkulator) -->
     <section id="view-track" class="hidden max-w-2xl mx-auto px-4 sm:px-6 pt-10 pb-16">
         <h2 class="text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">Track Bayar</h2>
-        <p class="text-sm text-slate-500 mt-2 mb-1.5">Klik <span class="font-semibold text-slate-700">Sudah Bayar</span> buat nandain siapa aja yang udah lunas. Klik lagi buat batalin.</p>
+        <p class="text-sm text-slate-500 mt-2 mb-1.5">Klik <span class="font-semibold text-slate-700">Tandai Lunas</span> buat nandain siapa aja yang udah lunas. Klik lagi buat batalin.</p>
         <div class="flex flex-wrap items-center gap-2.5 mb-8">
             <label for="track-date" class="text-sm font-medium text-slate-600">Tanggal split bill</label>
             <input type="date" id="track-date" onchange="setTrackDate(this.value)" class="px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm tabular-nums text-slate-800 focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition">
@@ -299,7 +309,7 @@
             </div>
         </dl>
         <div id="track-progress-wrap" class="h-1.5 rounded-full bg-slate-100 overflow-hidden mt-4" role="progressbar" aria-label="Progress pembayaran">
-            <div id="track-progress" class="h-full w-0 rounded-full bg-emerald-500 transition-all duration-300"></div>
+            <div id="track-progress" class="h-full w-0 rounded-full bg-emerald-500"></div>
         </div>
 
         <!-- Daftar status bayar per orang (di-render JS) -->
@@ -309,7 +319,7 @@
         <div id="track-empty" class="hidden py-12 text-center">
             <p id="track-empty-title" class="font-display font-bold text-slate-700">Gaada split bill yang dilakukan di hari ini</p>
             <p class="text-sm text-slate-400 mt-1.5 mb-5">Belum ada hitungan untuk tanggal ini.</p>
-            <button type="button" onclick="createPatunganOnTrackDate()" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold rounded-lg transition active:scale-[0.99]">Buat Split Bill Baru</button>
+            <button type="button" onclick="createPatunganOnTrackDate()" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold rounded-lg transition active:scale-[0.97]">Buat Split Bill Baru</button>
         </div>
     </section>
 
@@ -325,7 +335,7 @@
 
     <!-- Modal Konfirmasi Edit: wajib ketik "edit" -->
     <div id="edit-confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4" onclick="if(event.target===this)closeEditConfirm()">
-        <div class="bg-white rounded-xl max-w-sm w-full shadow-2xl border border-slate-200 overflow-hidden" role="dialog" aria-modal="true" aria-labelledby="edit-confirm-title">
+        <div data-motion-panel class="bg-white rounded-xl max-w-sm w-full shadow-2xl border border-slate-200 overflow-hidden" role="dialog" aria-modal="true" aria-labelledby="edit-confirm-title">
             <div class="px-5 py-4 border-b border-slate-200">
                 <h3 id="edit-confirm-title" class="font-display font-bold text-slate-800 text-base">Edit hitungan ini?</h3>
                 <p class="text-sm text-slate-500 mt-1">Hitungan yang tersimpan akan dibuka untuk diubah. Ketik <span class="font-semibold text-slate-700">edit</span> buat lanjut.</p>
@@ -343,7 +353,7 @@
 
     <!-- Modal Preview Invoice -->
     <div id="invoice-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
-        <div class="bg-white rounded-xl max-w-md w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+        <div data-motion-panel class="bg-white rounded-xl max-w-md w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
             <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
                 <h3 class="font-display font-bold text-slate-800 text-base">Preview Invoice</h3>
                 <button onclick="closeInvoicePreview()" type="button" class="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 rounded-lg transition">
@@ -370,13 +380,14 @@
     </div>
 
     <!-- Toast Notification -->
-    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-300">
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-4">
         <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 flex items-center gap-2.5 text-sm font-medium">
             <span id="toast-message">Berhasil disalin!</span>
         </div>
     </div>
 
     <!-- JavaScript Application Logic -->
+        <script src="js/motion.js"></script>
         <script src="js/utils.js"></script>
     <script src="js/state.js"></script>
     <script src="js/api.js"></script>
