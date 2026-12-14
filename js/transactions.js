@@ -39,6 +39,35 @@
             calculateAndRender();
         }
 
+        // Buka Hitung Split Bill selalu di konteks hari ini: hitungan hari ini yang
+        // terbaru, atau form kosong kalau hari ini belum ada. Hitungan tanggal
+        // sebelumnya tidak dimuat otomatis — hanya lewat Riwayat/Beranda.
+        function resolveCalcToday() {
+            saveUserData();
+            const today = toDateInputValue(Date.now());
+            trackDate = today;
+            const matches = transactions
+                .filter(tx => toDateInputValue(tx.patunganDate || tx.createdAt) === today)
+                .sort((a, b) => b.createdAt - a.createdAt);
+            if (matches.length) {
+                if (matches[0].id !== activeTxId) activateTransaction(matches[0]);
+            } else {
+                const curTx = transactions.find(t => t.id === activeTxId);
+                const curDate = curTx ? toDateInputValue(curTx.patunganDate || curTx.createdAt) : toDateInputValue(state.patunganDate || Date.now());
+                // Jaga draft kosong hari ini yang belum jadi transaksi (belum disimpan / tamu)
+                if (curTx || curDate !== today) {
+                    activeTxId = null;
+                    state = blankWorkingState();
+                    nextId = 3;
+                }
+            }
+            fromHistory = false;
+            syncGlobalInputs();
+            renderPeopleList();
+            calculateAndRender();
+            renderTxList();
+        }
+
         // Ganti tanggal yang dilihat di Track Bayar
         function setTrackDate(value) {
             if (!value) return;
@@ -61,7 +90,7 @@
             renderPeopleList();
             calculateAndRender();
             renderTxList();
-            switchView('calc');
+            switchView('calc', true);
             showToast('Hitungan baru dibuat');
         }
 
@@ -267,12 +296,12 @@
             renderPeopleList();
             calculateAndRender();
             renderTxList();
-            switchView('calc');
+            switchView('calc', true);
             showToast('Hitungan baru dibuat');
         }
 
         function openTransaction(id) {
-            if (id === activeTxId) { fromHistory = true; syncLockUI(); switchView('calc'); return; }
+            if (id === activeTxId) { fromHistory = true; syncLockUI(); switchView('calc', true); return; }
             saveUserData();
             const tx = transactions.find(t => t.id === id);
             if (!tx) return;
@@ -283,7 +312,7 @@
             renderPeopleList();
             calculateAndRender();
             renderTxList();
-            switchView('calc');
+            switchView('calc', true);
         }
 
         function deleteTransaction(id) {

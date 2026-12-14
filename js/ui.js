@@ -80,12 +80,17 @@
             backdrop.classList.toggle('hidden', !willOpen);
         }
 
-        // Pindah antara modul Beranda, Hitung Split Bill, Track Bayar & Riwayat
-        function switchView(view) {
+        // Pindah antara modul Beranda, Hitung Split Bill, Track Bayar & Riwayat.
+        // Tanpa keepCurrent, Hitung dibuka di konteks hari ini (resolveCalcToday).
+        // keepCurrent=true buat jalur eksplisit (buka dari Riwayat/Beranda, hitungan baru)
+        // supaya transaksi yang memang dipilih tetap tampil apa adanya.
+        function switchView(view, keepCurrent = false) {
             if (view === 'history' && guestMode) { showToast('Mode tamu tidak punya riwayat. Daftar dulu yuk.'); return; }
             const isHome = view === 'home';
             const isTrack = view === 'track';
             const isHistory = view === 'history';
+            const isCalc = !isHome && !isTrack && !isHistory;
+            if (isCalc && !keepCurrent) resolveCalcToday();
             document.getElementById('app-main').classList.toggle('hidden', isHome || isTrack || isHistory);
             document.getElementById('view-home').classList.toggle('hidden', !isHome);
             document.getElementById('view-track').classList.toggle('hidden', !isTrack);
@@ -94,7 +99,7 @@
             const inactive = 'flex w-full items-center justify-between px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 transition';
             const tabHome = document.getElementById('tab-home');
             if (tabHome) tabHome.className = isHome ? active : inactive;
-            document.getElementById('tab-calc').className = (!isHome && !isTrack && !isHistory) ? active : inactive;
+            document.getElementById('tab-calc').className = isCalc ? active : inactive;
             document.getElementById('tab-track').className = isTrack ? active : inactive;
             const tabHistory = document.getElementById('tab-history');
             if (tabHistory) tabHistory.className = isHistory ? active : inactive;
