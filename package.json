@@ -4,10 +4,13 @@
   "private": true,
   "description": "Splitbill Forever — split bill dengan login, sidebar, track bayar, riwayat & invoice kertas (Cloudflare Pages + D1)",
   "scripts": {
+    "css": "tailwindcss -i css/tailwind.src.css -o css/tailwind.css --minify",
     "dev": "wrangler pages dev .",
-    "deploy": "wrangler pages deploy . --project-name=kalkulator-patungan"
+    "deploy": "npm run css && wrangler pages deploy . --project-name=kalkulator-patungan"
   },
   "devDependencies": {
+    "postcss": "^8.5.35",
+    "tailwindcss": "^3.4.17",
     "wrangler": "^4.0.0"
   }
 }
