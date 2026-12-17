@@ -6,7 +6,7 @@
   "scripts": {
     "css": "tailwindcss -i css/tailwind.src.css -o css/tailwind.css --minify",
     "dev": "wrangler pages dev .",
-    "deploy": "npm run css && wrangler pages deploy . --project-name=kalkulator-patungan"
+    "deploy": "npm run css && wrangler pages deploy . --project-name=splitbillforever"
   },
   "devDependencies": {
     "postcss": "^8.5.35",
