@@ -22,11 +22,47 @@ export async function sha256Hex(str) {
     return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
-// Hash password dengan salt + iterasi (tahan dari rainbow table & brute force dasar)
+// PBKDF2-SHA256 (WebCrypto, native). Format hash: pbkdf2$<iterasi>$<hex> — iterasi disimpan
+// per-hash, jadi gampang dinaikkan tanpa migrasi.
+// ponytail: 10.000 iterasi karena Workers free plan dibatasi ~10ms CPU (100k ≈ 50ms di sini).
+// Naikkan ke 100k/600k begitu pindah ke Workers Paid (limit 30 detik).
+const PBKDF2_ITERS = 10000;
+
 export async function hashPassword(password, salt) {
+    const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
+    const bits = await crypto.subtle.deriveBits(
+        { name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode(salt), iterations: PBKDF2_ITERS },
+        key, 256
+    );
+    const hex = [...new Uint8Array(bits)].map(b => b.toString(16).padStart(2, '0')).join('');
+    return `pbkdf2$${PBKDF2_ITERS}$${hex}`;
+}
+
+// Bandingkan 2 string hex panjang-sama tanpa bocor timing
+function constantTimeEqual(a, b) {
+    if (a.length !== b.length) return false;
+    let diff = 0;
+    for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+    return diff === 0;
+}
+
+// Verifikasi password terhadap hash tersimpan. Hash lama (1000x SHA-256) masih diterima
+// supaya user existing bisa login; pemanggil wajib rehash kalau needsRehash true.
+export async function verifyPassword(password, salt, storedHash) {
+    if (typeof storedHash === 'string' && storedHash.startsWith('pbkdf2$')) {
+        const parts = storedHash.split('$');
+        const iters = Number(parts[1]) || PBKDF2_ITERS;
+        const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
+        const bits = await crypto.subtle.deriveBits(
+            { name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode(salt), iterations: iters },
+            key, 256
+        );
+        const hex = [...new Uint8Array(bits)].map(b => b.toString(16).padStart(2, '0')).join('');
+        return { ok: constantTimeEqual(hex, parts[2] || ''), needsRehash: iters !== PBKDF2_ITERS };
+    }
     let h = salt + ':' + password;
     for (let i = 0; i < 1000; i++) h = await sha256Hex(h);
-    return h;
+    return { ok: constantTimeEqual(h, storedHash || ''), needsRehash: true };
 }
 
 export async function readJson(request) {
@@ -87,7 +123,7 @@ export function normalizeTransaction(raw) {
     if (!people.length) people.push({ id: 1, name: '', price: 0, paid: false, paidAt: null });
     const savedMs = raw.savedAt ? Date.parse(raw.savedAt) : NaN;
     return {
-        id: String(raw.id || ('tx-' + now.toString(36) + Math.random().toString(36).slice(2, 7))),
+        id: String(raw.id || ('tx-' + now.toString(36) + Math.random().toString(36).slice(2, 7))).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64) || ('tx-' + now.toString(36)),
         createdAt,
         patunganDate,
         locked: !!raw.locked,

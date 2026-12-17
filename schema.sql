@@ -31,3 +31,10 @@ CREATE TABLE IF NOT EXISTS transactions (
 );
 
 CREATE INDEX IF NOT EXISTS idx_tx_user_date ON transactions(user_id, patungan_date DESC);
+
+-- Percobaan login gagal (rate limit). Dipangkas otomatis oleh login.js.
+CREATE TABLE IF NOT EXISTS login_fails (
+    key TEXT NOT NULL,                   -- lower(id) + '|' + CF-Connecting-IP
+    at  INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_login_fails_key_at ON login_fails(key, at);

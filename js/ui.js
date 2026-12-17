@@ -248,6 +248,10 @@
             const todayEmpty = document.getElementById('home-today-empty');
             if (todayList) {
                 todayList.innerHTML = '';
+                todayList.onclick = (e) => {
+                    const openBtn = e.target.closest('[data-tx-open]');
+                    if (openBtn) openTransaction(openBtn.dataset.txOpen);
+                };
                 todayTxs.forEach(tx => {
                     const n = tx.people.length || 1;
                     const grand = tx.people.reduce((sum, p) => sum + Math.max(0, personTotal(p) - (tx.discount || 0) / n + (tx.fees || 0) / n), 0);
@@ -255,7 +259,7 @@
                     const row = document.createElement('div');
                     row.className = 'flex items-start gap-1 rounded-lg px-3 py-2.5 hover:bg-slate-50 transition ' + (tx.id === activeTxId ? 'bg-emerald-50' : '');
                     row.innerHTML = `
-                        <button type="button" onclick="openTransaction('${tx.id}')" class="flex-1 min-w-0 text-left">
+                        <button type="button" data-tx-open="${escapeHtml(tx.id)}" class="flex-1 min-w-0 text-left">
                             <span class="block text-sm font-semibold truncate ${tx.id === activeTxId ? 'text-emerald-900' : 'text-slate-700'}">${formatTxDateOnly(tx.patunganDate || tx.createdAt)}</span>
                             <span class="block text-xs text-slate-400 tabular-nums mt-0.5">${formatRupiah(grand)} • ${paidCount}/${tx.people.length} lunas</span>
                         </button>

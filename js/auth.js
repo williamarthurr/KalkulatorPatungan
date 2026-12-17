@@ -30,7 +30,8 @@
             const id = idInput.value.trim();
             const password = passInput.value;
             if (!/^[A-Za-z0-9_.]{3,24}$/.test(id)) { showAuthError('ID Sahabat 3–24 karakter: huruf, angka, titik, atau underscore.'); idInput.focus(); return; }
-            if (password.length < 4) { showAuthError('Password minimal 4 karakter.'); passInput.focus(); return; }
+            if (authMode === 'register' && password.length < 8) { showAuthError('Password minimal 8 karakter.'); passInput.focus(); return; }
+            if (!password) { showAuthError('Password wajib diisi.'); passInput.focus(); return; }
 
             const users = loadUsers();
             const key = id.toLowerCase();

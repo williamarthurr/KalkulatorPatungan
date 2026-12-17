@@ -255,6 +255,13 @@
             if (!container) return;
             const sorted = [...transactions].sort((a, b) => b.createdAt - a.createdAt);
             container.innerHTML = '';
+            // Satu listener delegasi: id transaksi masuk lewat dataset, bukan disisipkan ke string onclick.
+            container.onclick = (e) => {
+                const openBtn = e.target.closest('[data-tx-open]');
+                if (openBtn) { openTransaction(openBtn.dataset.txOpen); return; }
+                const delBtn = e.target.closest('[data-tx-del]');
+                if (delBtn) { deleteTransaction(delBtn.dataset.txDel); }
+            };
             if (!sorted.length) {
                 container.innerHTML = '<p class="px-2 py-1 text-sm text-slate-400">Belum ada hitungan.</p>';
                 return;
@@ -273,11 +280,11 @@
                 const item = document.createElement('div');
                 item.className = 'flex items-start gap-1 rounded-lg px-3 py-2.5 transition ' + (isActive ? 'bg-emerald-50' : 'hover:bg-slate-50');
                 item.innerHTML = `
-                    <button type="button" onclick="openTransaction('${tx.id}')" class="flex-1 min-w-0 text-left">
+                    <button type="button" data-tx-open="${escapeHtml(tx.id)}" class="flex-1 min-w-0 text-left">
                         <span class="block text-sm font-semibold truncate ${isActive ? 'text-emerald-900' : 'text-slate-700'}">${formatTxDateOnly(tx.patunganDate || tx.createdAt)}</span>
                         <span class="block text-xs text-slate-400 tabular-nums mt-0.5">${formatRupiah(grand)} • ${paidCount}/${tx.people.length} lunas</span>
                     </button>
-                    <button type="button" onclick="event.stopPropagation(); deleteTransaction('${tx.id}')" title="Hapus hitungan" class="p-1.5 text-slate-300 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition shrink-0">
+                    <button type="button" data-tx-del="${escapeHtml(tx.id)}" title="Hapus hitungan" class="p-1.5 text-slate-300 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition shrink-0">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
                     </button>
                 `;

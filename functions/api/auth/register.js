@@ -12,7 +12,7 @@ export async function onRequestPost(context) {
     if (!/^[A-Za-z0-9_.]{3,24}$/.test(id)) {
         return error('ID Sahabat 3–24 karakter: huruf, angka, titik, atau underscore.', 400);
     }
-    if (password.length < 4) return error('Password minimal 4 karakter.', 400);
+    if (password.length < 8) return error('Password minimal 8 karakter.', 400);
 
     const key = id.toLowerCase();
     const existing = await env.DB.prepare('SELECT id FROM users WHERE id = ?').bind(key).first();
